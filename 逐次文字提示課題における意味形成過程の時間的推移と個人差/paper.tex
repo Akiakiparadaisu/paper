@@ -1,0 +1,172 @@
+\documentclass[a4paper,11pt]{ltjsarticle}
+
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{geometry}
+\geometry{margin=25mm}
+
+\title{逐次文字提示課題における意味形成過程の時間的推移と個人差\\
+--- Time-resolved SVM を用いた EEG 解析 ---}
+
+\author{Akito Tanaka et al.}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+
+本研究では，単語を1文字ずつ逐次提示した際の意味形成過程を脳波（EEG）から定量化することを目的とした．
+既知語（known）と擬似語（pseudo）を提示し，意味が確定する文字位置を基準としてエポックを切り出した．
+各時点において Time-resolved SVM を適用し，分類性能および電極寄与を評価した．
+
+その結果，既知語と擬似語はチャンスレベルを上回る精度で分類可能であった．
+また，分類性能は意味確定後およそ200--300msおよび500--700msに上昇した．
+一方，分類に寄与する電極は被験者間で異なり，T7，T8，Fz，O1，O2 が主要な寄与を示した．
+
+これらの結果は，意味形成には共通した時間構造が存在する一方で，その神経表現には個人差が存在する可能性を示唆する．
+
+\end{abstract}
+
+\section{背景}
+
+言語理解研究では，N400 を代表とする事象関連電位（ERP）が意味処理の指標として広く利用されている．
+しかし，意味が形成される時間的推移や個人差については十分に明らかになっていない．
+
+近年，機械学習を用いたデコーディング解析により，脳活動から刺激情報を推定する研究が増加している．
+本研究では，逐次文字提示課題に対して Time-resolved SVM を適用し，意味形成過程を時系列的に評価した．
+
+\section{目的}
+
+本研究の目的は，
+
+\begin{enumerate}
+\item 逐次文字提示において意味形成が生じる時間帯を同定すること
+\item 意味形成に寄与する脳領域を推定すること
+\item 被験者間で共通する処理と個人差を明らかにすること
+\end{enumerate}
+
+である．
+
+\section{方法}
+
+\subsection{実験課題}
+
+刺激は既知語（known）および擬似語（pseudo）から構成した．
+
+例：
+
+\begin{itemize}
+\item known : きりん
+\item pseudo : きりも
+\end{itemize}
+
+文字は1文字ずつ逐次提示した．
+
+\subsection{脳波計測}
+
+計測電極：
+
+\begin{itemize}
+\item Fp1
+\item Fp2
+\item T7
+\item T8
+\item O1
+\item O2
+\item Fz
+\item Pz
+\end{itemize}
+
+サンプリング周波数は1000Hzとした．
+
+\subsection{SVM解析}
+
+40ms窓を用いて特徴量を作成した．
+
+各時間窓について線形SVMを学習し，
+
+\[
+f(x)=w^\top x+b
+\]
+
+によって known と pseudo の分類を行った．
+
+分類精度および重みベクトルを評価した．
+
+\section{結果}
+
+\subsection{分類性能}
+
+複数被験者において，
+
+\begin{itemize}
+\item 200--300ms
+\item 500--700ms
+\end{itemize}
+
+に分類性能の上昇が認められた．
+
+最大精度はおよそ0.65--0.70であった．
+
+\subsection{電極寄与}
+
+被験者ごとに寄与電極は異なった．
+
+主な寄与電極：
+
+\begin{itemize}
+\item T7
+\item T8
+\item Fz
+\item O1
+\item O2
+\end{itemize}
+
+一方で Pz の寄与は比較的小さかった．
+
+\subsection{個人差}
+
+動物刺激および食べ物刺激において，
+
+\begin{itemize}
+\item T8優位な被験者
+\item Fz優位な被験者
+\item O1/O2優位な被験者
+\end{itemize}
+
+が存在した．
+
+しかし，前頭・側頭・後頭領域が繰り返し関与する点は共通していた．
+
+\section{考察}
+
+本研究では，意味形成に対応すると考えられる2つの時間帯が観察された．
+
+第一段階（200--300ms）は意味候補の活性化，
+第二段階（500--700ms）は意味表象の安定化あるいは再確認過程を反映している可能性がある．
+
+また，被験者ごとに寄与電極が異なることから，
+意味処理の神経表現には個人差が存在する可能性が示唆された．
+
+一方で，前頭・側頭・後頭領域が共通して関与することから，
+意味形成には広域ネットワークが関与していると考えられる．
+
+\section{限界}
+
+\begin{itemize}
+\item 被験者数が少ない
+\item 電極数が8chに限定されている
+\item SVM重みは神経活動そのものではなく分類寄与を表す
+\end{itemize}
+
+\section{結論}
+
+逐次文字提示による意味形成過程は，
+200--300msおよび500--700msに特徴的な情報を含む可能性が示された．
+
+また，時間構造には共通性が認められる一方で，
+その神経表現には個人差が存在することが示唆された．
+
+\end{document}
