@@ -2,14 +2,22 @@
 
 \usepackage{graphicx}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{booktabs}
 \usepackage{geometry}
+\usepackage{hyperref}
+
 \geometry{margin=25mm}
+\graphicspath{{images/}}
 
-\title{逐次文字提示課題における意味形成過程の時間的推移と個人差\\
---- Time-resolved SVM を用いた EEG 解析 ---}
+\title{
+逐次文字提示課題における意味形成過程の時間的解読\\
+--- Group Cross-Validation と Haufe パターンを用いた EEG 解析 ---
+}
 
-\author{Akito Tanaka et al.}
+\author{Akito Tanaka}
+
+\date{}
 
 \begin{document}
 
@@ -17,156 +25,968 @@
 
 \begin{abstract}
 
-本研究では，単語を1文字ずつ逐次提示した際の意味形成過程を脳波（EEG）から定量化することを目的とした．
-既知語（known）と擬似語（pseudo）を提示し，意味が確定する文字位置を基準としてエポックを切り出した．
-各時点において Time-resolved SVM を適用し，分類性能および電極寄与を評価した．
+本研究では，日本語の単語を1文字ずつ逐次提示した際に，単語としての意味が形成される時間的過程を脳波
+（electroencephalography: EEG）を用いて明らかにすることを目的とした．
+既知語（known word）と擬似語（pseudo word）の文字列を提示し，
+各試行について，意味確定文字の提示開始時点を基準としてEEGエポックを時間整列した．
 
-その結果，既知語と擬似語はチャンスレベルを上回る精度で分類可能であった．
-また，分類性能は意味確定後およそ200--300msおよび500--700msに上昇した．
-一方，分類に寄与する電極は被験者間で異なり，T7，T8，Fz，O1，O2 が主要な寄与を示した．
+各時間窓について，時間サンプルとチャネルを展開したEEG特徴ベクトルを作成し，線形サポートベクターマシン（support vector machine: SVM）を用いて条件間分類を行った．
+時間窓を順次移動させることにより，分類精度の時間的推移を評価した．
+同一刺激語に固有の視覚的特徴が訓練データと評価データの両方に含まれることを防ぐため，
+刺激語をグループとした Group Cross-Validation を採用した．
+分類性能の統計的有意性は刺激語単位のラベル置換検定およびmax-statistic FWER補正によって評価した．
+さらに，線形SVMの重みを直接神経活動として解釈することを避けるため，
+特徴量共分散行列を用いた Haufe 変換を行い，条件識別に関連する空間パターンを推定した．
 
-これらの結果は，意味形成には共通した時間構造が存在する一方で，その神経表現には個人差が存在する可能性を示唆する．
+解析の結果，意味確定後50--100~msおよび250--300~msで
+分類AUCが記述的にチャンスレベルを上回り，最大AUCは270~ms付近で0.79であった．
+点別置換検定では両時間帯で$p<0.05$が得られたが，
+max-statistic FWER補正後には有意な時点は認められなかった．
+Haufeパターンは側頭・後頭電極を中心に時間依存的に変化した．
+
+以上の結果は，逐次的に入力される文字列の意味形成が単一時点で完了するのではなく，
+初期の語彙・意味候補形成と，その後の意味表象の更新または安定化を含む
+複数段階の時間的過程として進行する可能性を示す．
 
 \end{abstract}
 
 \section{背景}
 
-言語理解研究では，N400 を代表とする事象関連電位（ERP）が意味処理の指標として広く利用されている．
-しかし，意味が形成される時間的推移や個人差については十分に明らかになっていない．
+視覚的な単語認知は，提示された文字列が一度に意味へ変換される過程ではなく，
+低次の視覚特徴，文字，単語表象が相互に制約しながら処理される段階的過程として
+説明されてきた．
+たとえばInteractive Activationモデルでは，特徴レベル，文字レベル，単語レベルの
+表象が階層的かつ相互作用的に活性化すると仮定される
+\cite{McClelland1981}．
+また，視覚単語認知の神経モデルでは，後頭側頭領域を中心とする視覚文字列処理を経て，
+語彙・意味情報へのアクセスが進むと考えられている
+\cite{Dehaene2011,Grainger2014}．
+したがって本研究では，文字の視覚的分析，文字列としての統合，
+語彙表象へのアクセス，意味表象の活性化が，
+時間的に連続して進行する処理系列として扱えると考えた．
 
-近年，機械学習を用いたデコーディング解析により，脳活動から刺激情報を推定する研究が増加している．
-本研究では，逐次文字提示課題に対して Time-resolved SVM を適用し，意味形成過程を時系列的に評価した．
+言語理解に関連する代表的な事象関連電位
+（event-related potential: ERP）としてN400が知られている．
+N400は，単語や擬似語を含む意味的刺激に対して観察され，
+刺激と先行文脈との意味的関係，語彙特性，予測可能性などによって振幅が変化する
+\cite{Kutas2011}．
+
+ERP解析は，意味処理に伴う平均電位の時間変化を捉えるうえで有用である．
+一方で，複数電極にまたがる活動パターンにも条件差が含まれる可能性があるため，
+平均波形の比較に加えて，分散したパターン情報の時間変化を評価する必要がある．
+また，文字列を1文字ずつ提示する逐次課題では，
+視覚入力の開始と意味確定の時点を分離でき，
+意味形成の時間的推移を追跡しやすい
+\cite{Grainger2014}．
+
+多変量パターン解析では，複数電極の活動パターンから刺激条件を予測することにより，
+ある情報がEEG信号中に識別可能な形式で表現されている時間帯を推定できる．
+特に，各時点または短時間窓ごとに分類器を学習する
+time-resolved decoding は，神経表現の時間的推移を評価する方法として用いられている
+\cite{King2014}．
+
+一方，線形分類器の重みベクトルは，信号を強調する成分だけでなく，
+分類に不要な相関ノイズを抑制する成分も含む．
+したがって，大きな分類重みを持つ電極が，
+必ずしも条件差を生み出した神経活動部位であるとは限らない．
+Haufeらは，線形分類器の重みを特徴量共分散行列によって
+フォワードモデルのパターンへ変換する方法を提案している
+\cite{Haufe2014}．
+
+同一刺激語の反復により分類器が語固有の特徴を学習する問題は，
+交差検証の設計によって制御する必要がある
+\cite{Varoquaux2017}．
+本研究では，意味確定文字を基準として既知語と擬似語のEEGを整列し，
+刺激語単位の Group Cross-Validation，
+置換検定，およびHaufe変換を組み合わせることにより，
+逐次文字提示時の意味形成過程を時間的・空間的に評価した．
 
 \section{目的}
 
-本研究の目的は，
+本研究の目的は，以下の3点である．
 
 \begin{enumerate}
-\item 逐次文字提示において意味形成が生じる時間帯を同定すること
-\item 意味形成に寄与する脳領域を推定すること
-\item 被験者間で共通する処理と個人差を明らかにすること
+    \item 意味確定文字の提示後，既知語と擬似語を識別できる情報が
+    EEG上に出現する時間帯を同定すること．
+
+    \item 分類性能が単語固有の視覚的特徴や偶然のデータ分割ではなく，
+    未学習の刺激語にも一般化するかを Group Cross-Validation によって検証すること．
+
+    \item Haufe変換後の空間パターンを用いて，
+    条件識別情報に関連する電極分布の時間的変化を評価すること．
 \end{enumerate}
 
-である．
+本研究では個人差の分類を主目的とはせず，
+まず1名の代表被験者データにおいて解析手順の妥当性と
+時間的・空間的傾向を検証した．
 
 \section{方法}
 
-\subsection{実験課題}
+\subsection{被験者}
 
-刺激は既知語（known）および擬似語（pseudo）から構成した．
+２８歳男性被験者1名を対象としてEEG計測を行った．
+参加者は実験内容について説明を受け，実験参加に同意した．
+本稿では，解析パイプラインの検証および探索的所見の報告を目的として，
+当該1名のデータを代表例として解析した．
 
-例：
+\subsection{刺激}
+
+刺激は25語から構成した（既知語11語，擬似語14語）．
 
 \begin{itemize}
-\item known : きりん
-\item pseudo : きりも
+    \item 既知語の例：きりん
+    \item 擬似語の例：きりも
 \end{itemize}
 
-文字は1文字ずつ逐次提示した．
+擬似語は，日本語として発音可能であるが，
+語彙的意味を持たない濁音・半濁音を含むひらがなの文字列とした．
+
+既知語と擬似語は途中まで同一または類似した文字列を共有し，
+ある文字の提示によって既知語と擬似語の区別が可能になるように構成した．
+この文字を本研究では意味確定文字と定義した．
+
+\begin{center}
+\refstepcounter{figure}\label{fig:visual-stimulus}
+\centering
+\includegraphics[width=0.82\linewidth]{visual_stimulus.png}
+\par\vspace{0.5em}
+\parbox{0.88\linewidth}{\centering\small
+図\thefigure:
+視覚刺激の例．}
+\end{center}
+
+\subsection{実験課題}
+
+各試行では，注視点の後に文字を1文字ずつ逐次提示した．
+提示タイミングおよび各文字の提示時間は，
+実験プログラム上の設定に従った．
+
+参加者には，提示された文字列を注視するよう求めた．
+
+EEG解析では，意味確定文字の提示開始時点を
+$t=0$~msとして全試行を整列した．
 
 \subsection{脳波計測}
 
-計測電極：
+\noindent\begin{minipage}{\linewidth}
+EEGは，国際10--20法に基づき，Fp1，Fp2，Fz，T7，T8，Pz，O1，O2の8電極から記録した．
+サンプリング周波数は1000\,Hzとした．
 
-\begin{itemize}
-\item Fp1
-\item Fp2
-\item T7
-\item T8
-\item O1
-\item O2
-\item Fz
-\item Pz
-\end{itemize}
+\begin{center}
+\refstepcounter{figure}\label{fig:eeg-electrode-layout}
+\includegraphics[width=0.25\linewidth]{eeg_electrode_layout.png}
+\par\vspace{0.5em}
+{\centering\small
+図\thefigure: EEG電極配置．\par}
+\end{center}
+\end{minipage}
 
-サンプリング周波数は1000Hzとした．
 
-\subsection{SVM解析}
+\subsection{前処理}
 
-40ms窓を用いて特徴量を作成した．
+連続EEGに対して，以下の前処理を行った．
 
-各時間窓について線形SVMを学習し，
+\begin{enumerate}
+    \item 0.5--30~Hzのバンドパスフィルタリング
+    \item 不良区間および過大振幅試行の除外
+    \item 眼球運動および瞬目アーチファクトの補正または除外
+    \item 意味確定文字を基準としたエポック化
+    \item ベースライン補正
+\end{enumerate}
+
+エポック範囲は$-200$から$800$~msとし，
+ベースライン区間は$-200$から$0$~msとした．
+フィルタリングは連続データに対して行い，
+4次のButterworthバンドパスフィルタを
+前向き・後向きのゼロ位相フィルタ（\texttt{filtfilt}）として適用した．
+したがって，特に意味確定直後の早期時間帯については，
+非因果的フィルタによる時間的にじみの可能性を考慮して解釈した．
+
+アーチファクト除外後の試行数について，
+条件間で大きな不均衡が生じないことを確認した．
+必要に応じて，交差検証の各反復内で試行数を均衡化した．
+
+\subsection{記号とデータ表現}
+
+本研究で用いる主な記号を表\ref{tab:notation}に示す．
+試行$i$の条件ラベルを$y_i \in \{0,1\}$とする．
+ここで $y_i=1$ を既知語，$y_i=0$ を擬似語と定義した．
+詳細な定義は各節に示すが，以降は表\ref{tab:notation}の記号を用いる．
+
+\begin{center}
+\refstepcounter{table}\label{tab:notation}
+{\centering\small 表\thetable: 本研究で用いる主な記号\par}
+\vspace{0.5em}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cl}
+\toprule
+記号 & 意味 \\
+\midrule
+$i$ & 試行番号（$i=1,\ldots,N_{\mathrm{trial}}$） \\
+$N_{\mathrm{trial}}$ & 解析対象試行数 \\
+$t$ & 解析時点（意味確定からの経過時間, ms） \\
+$\mathcal{T}$ & 解析対象時点の集合 \\
+$e$ & 電極インデックス（$e \in \mathcal{E}$） \\
+$\mathcal{E}$ & 電極集合（$|\mathcal{E}|=8$） \\
+$\mathcal{G}$ & 全刺激語集合（本解析では25語） \\
+$g_i$ & 試行$i$の刺激語ID（$g_i \in \mathcal{G}$） \\
+$y_i$ & 条件ラベル（既知語$=1$，擬似語$=0$） \\
+$\mathbf{x}_{i,t}$ & 時点$t$における試行$i$の特徴ベクトル（20サンプル$\times$8電極） \\
+$\tilde{\mathbf{x}}_{i,t}$ & 標準化後の特徴ベクトル \\
+$f_t(\cdot)$ & 時点$t$のSVM決定関数 \\
+$\hat{y}_{i,t}$ & 時点$t$における試行$i$の予測ラベル \\
+$\mathbf{w}_t, b_t$ & 時点$t$のSVM重みベクトルとバイアス \\
+$K$ & 交差検証のfold数（本研究では$K=5$） \\
+$k$ & fold番号（$k=1,\ldots,K$） \\
+$\mathcal{G}_k$ & fold $k$ のテスト刺激語集合 \\
+$\mathcal{D}_{\mathrm{train}}^{(k)}, \mathcal{D}_{\mathrm{test}}^{(k)}$ & fold $k$ の訓練・テスト試行集合 \\
+$s_{i,t}^{\mathrm{OOF}}$ & 試行$i$のout-of-fold決定関数値 \\
+$M_t$ & 時点$t$の分類性能（out-of-fold AUC） \\
+$\mathrm{BA}_t$ & 時点$t$のbalanced accuracy \\
+$R$ & ラベル置換検定の置換回数 \\
+$p_t$ & 時点$t$の点別経験的$p$値 \\
+$p_{t,\mathrm{FWER}}$ & 時点$t$のmax-statistic FWER補正$p$値 \\
+$\alpha$ & 有意水準（本研究では$\alpha=0.05$） \\
+$\boldsymbol{\Sigma}_{\tilde{x},t}$ & 時点$t$の標準化特徴量共分散行列 \\
+$\mathbf{a}_t$ & 時点$t$のHaufeパターン \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Time-resolved SVM}
+
+\paragraph{特徴量の定義}
+各解析時点$t \in \mathcal{T}$について，
+$t$を中心とする幅20~msの半開時間窓
+$\mathcal{W}_t = [t-10,\, t+10)$（単位：ms）を設定した．
+サンプリング周波数は1000\,Hzであるため，この窓には20サンプルが含まれる．
+Python実装では，中心サンプル$c_t$に対して
+$[c_t-10,\,c_t+10)$ のインデックスを用いた．
+電極$e \in \mathcal{E}$における試行$i$の各サンプル値を
 
 \[
-f(x)=w^\top x+b
+x_{i,t,e}
+=
+\frac{1}{|\mathcal{S}_{i,t}|}
+\sum_{s \in \mathcal{S}_{i,t}} V_{i,e}(s)
 \]
 
-によって known と pseudo の分類を行った．
+と平均することもできるが，本解析のSVMでは平均値ではなく，
+$\mathcal{W}_t$内の全サンプルと全電極を展開したベクトルを用いた．
+ここで $V_{i,e}(s)$ は試行$i$・電極$e$・時刻$s$の電位，
+$\mathcal{S}_{i,t}$ は $\mathcal{W}_t$ に含まれるサンプル時刻の集合である．
+時刻は昇順に $s_1<\cdots<s_{20}$ とし，
+電極は計測順に $e_1,\ldots,e_8$ とおく．
+このとき，$j$ 次元目の生特徴量を
 
-分類精度および重みベクトルを評価した．
+\[
+x_{i,t,j}
+=
+V_{i,e_{q(j)}}(s_{p(j)}),
+\qquad
+j=1,\ldots,160
+\]
 
-\section{結果}
+と定義する．ここで $p(j)=\lfloor (j-1)/8 \rfloor + 1$，
+$q(j)=((j-1) \bmod 8)+1$ は，
+それぞれサンプル番号と電極番号への写像である．
+すなわち，各サンプル時刻について8電極分を連結し，
+20サンプル分を順に並べた160次元ベクトルが $\mathbf{x}_{i,t}$ である．
+特徴ベクトルは
+
+\[
+\mathbf{x}_{i,t}
+=
+\begin{bmatrix}
+x_{i,t,1} & \cdots & x_{i,t,160}
+\end{bmatrix}^{\top}
+=
+\begin{bmatrix}
+V_{i,e_1}(s_1) &
+\cdots &
+V_{i,e_8}(s_1) &
+V_{i,e_1}(s_2) &
+\cdots &
+V_{i,e_8}(s_{20})
+\end{bmatrix}^{\top}
+\in \mathbb{R}^{160}
+\]
+
+である．
+解析時点集合 $\mathcal{T}$ は，
+エポック端で窓がはみ出さない中心時刻のみを残し，
+10~ms刻み（10サンプル刻み）で設定した．
+すなわち $t \in \mathcal{T}$ は中心サンプル $c_t$ に対応し，
+$c_t = c_0 + m \cdot 10$（$m$ は整数）と表せる．
+各 $t$ ごとに独立な分類器を学習することで，
+分類性能の時間推移を評価した．
+
+\paragraph{特徴量の標準化}
+データリークを防ぐため，標準化は各交差検証foldの訓練データのみから
+平均と標準偏差を推定した．
+fold $k$ の訓練試行集合を $\mathcal{D}_{\mathrm{train}}^{(k)}$ とする
+（定義は次節），以下ではfold添字を省略して
+$\mathcal{D}_{\mathrm{train}}$ と書く．
+訓練集合 $\mathcal{D}_{\mathrm{train}}$ における特徴次元$j$の平均と標準偏差を
+
+\[
+\mu_{t,j}
+=
+\frac{1}{|\mathcal{D}_{\mathrm{train}}|}
+\sum_{i \in \mathcal{D}_{\mathrm{train}}} x_{i,t,j},
+\qquad
+\sigma_{t,j}
+=
+\sqrt{
+\frac{1}{|\mathcal{D}_{\mathrm{train}}|}
+\sum_{i \in \mathcal{D}_{\mathrm{train}}}
+\left(x_{i,t,j}-\mu_{t,j}\right)^2
+}
+\]
+
+とし，標準化後の特徴量を
+
+\[
+\tilde{x}_{i,t,j}
+=
+\frac{x_{i,t,j}-\mu_{t,j}}{\sigma_{t,j}}
+\]
+
+とした（$\sigma_{t,j}=0$ の場合は $\tilde{x}_{i,t,j}=0$ とした）．
+これはscikit-learnの\texttt{StandardScaler}と同じ母標準偏差型（ddof=0）の標準化である．
+推定した $\mu_{t,j}$ と $\sigma_{t,j}$ を，同一foldのテストデータにも適用した．
+したがって，各foldでは訓練データのみで推定した変換をテストデータへ写像し，
+テスト試行の特徴量は訓練試行の分布情報を用いて標準化した．
+
+\paragraph{線形SVM}
+各fold $k$ および各時点$t$について，
+$\mathcal{D}_{\mathrm{train}}^{(k)}$ に属する標準化特徴量
+$\tilde{\mathbf{x}}_{i,t}$ とラベル $y_i$ のみを用いて分類器を学習した．
+決定関数は
+
+\[
+f_t(\tilde{\mathbf{x}})
+=
+\mathbf{w}_t^{\top}\tilde{\mathbf{x}}
++
+b_t
+\]
+
+であり，$\mathbf{w}_t \in \mathbb{R}^{160}$ は重みベクトル，
+$b_t \in \mathbb{R}$ はバイアス項である．
+予測ラベルは
+
+\[
+\hat{y}_{i,t}
+=
+\begin{cases}
+1, & f_t(\tilde{\mathbf{x}}_{i,t}) \geq 0, \\
+0, & f_t(\tilde{\mathbf{x}}_{i,t}) < 0
+\end{cases}
+\]
+
+とした．
+本研究では真ラベルを既知語$=1$，擬似語$=0$と定義したため，
+決定関数が0以上なら既知語側，0未満なら擬似語側と解釈できる．
+線形SVMは，訓練データにおいてマージン
+（決定境界と最近接サンプルとの距離）を最大化する
+$\mathbf{w}_t, b_t$ を求める．
+正則化パラメータは事前に $C=1.0$ と固定し，
+全時点・全foldで共通に用いた．
+テストデータの性能に基づく$C$の選択は行っていない．
+
+\subsection{Group Cross-Validation}
+
+同一刺激語から得られた試行が訓練集合とテスト集合の両方に入ると，
+分類器は「既知語か擬似語か」ではなく
+「この特定の文字列かどうか」を学習してしまう可能性がある．
+これを防ぐため，刺激語ID $g_i$ をグループ変数とする
+Stratified Group $K$-fold Cross-Validation（本研究では $K=5$）を用いた．
+これは刺激語が訓練・テストにまたがらない制約を満たしつつ，
+各foldの条件比率が極端に偏らないように分割する方法である．
+
+$K$個のfoldについて，fold $k$ に属する刺激語の集合を $\mathcal{G}_k$ とし，
+訓練集合とテスト集合を
+
+\[
+\mathcal{D}_{\mathrm{train}}^{(k)}
+=
+\left\{
+i \mid g_i \in \mathcal{G} \setminus \mathcal{G}_k
+\right\},
+\qquad
+\mathcal{D}_{\mathrm{test}}^{(k)}
+=
+\left\{
+i \mid g_i \in \mathcal{G}_k
+\right\}
+\]
+
+と定義した．
+分割は次を満たす：
+
+\[
+\mathcal{G}_k \cap \mathcal{G}_{k'} = \varnothing \quad (k \neq k'),
+\qquad
+\bigcup_{k=1}^{K} \mathcal{G}_k = \mathcal{G}.
+\]
+
+すなわち，任意のfold $k$ において
+
+\[
+\left\{
+g_i : i \in \mathcal{D}_{\mathrm{train}}^{(k)}
+\right\}
+\cap
+\left\{
+g_i : i \in \mathcal{D}_{\mathrm{test}}^{(k)}
+\right\}
+= \varnothing
+\]
+
+が成り立ち，テストfoldの刺激語は訓練に一度も使われない．
+本データでは各foldに訓練20語・テスト5語が割り当てられた．
+また，各foldのテスト集合に既知語と擬似語が少なくとも1語ずつ含まれることを確認した．
+以上より，各foldでは
+「訓練刺激語のみで標準化とSVM学習を行い，
+未学習のテスト刺激語の試行のみで性能を評価する」
+という手順を繰り返した．
 
 \subsection{分類性能}
 
-複数被験者において，
+\paragraph{混同行列とAUC}
+各時点$t$について，全foldのテスト試行を集め，
+out-of-fold決定関数値 $s_{i,t}^{\mathrm{OOF}}$ と真ラベル $y_i$ から
+分類性能を評価した．
+時点$t$の分類性能 $M_t$ はfold別AUCの単純平均ではなく，
+全foldのout-of-fold決定関数値を集約して一つのAUCとして算出した．
+まず，閾値 $\tau$ に対する混同行列の要素を
+$\mathrm{TP}_t(\tau), \mathrm{FP}_t(\tau),
+\mathrm{TN}_t(\tau), \mathrm{FN}_t(\tau)$ とする．
+たとえば真陽性数は
 
-\begin{itemize}
-\item 200--300ms
-\item 500--700ms
-\end{itemize}
+\[
+\mathrm{TP}_t(\tau)
+=
+\sum_{i=1}^{N_{\mathrm{trial}}}
+\mathbb{I}(y_i=1)\,
+\mathbb{I}\!\left(s_{i,t}^{\mathrm{OOF}} \geq \tau\right)
+\]
 
-に分類性能の上昇が認められた．
+と定義する（偽陽性数なども同様に定義する）．
+分類閾値を変化させたときの
+真陽性率（感度）と偽陽性率は
 
-最大精度はおよそ0.65--0.70であった．
+\[
+\mathrm{TPR}_t(\tau)
+=
+\frac{\mathrm{TP}_t(\tau)}{\mathrm{TP}_t(\tau)+\mathrm{FN}_t(\tau)},
+\qquad
+\mathrm{FPR}_t(\tau)
+=
+\frac{\mathrm{FP}_t(\tau)}{\mathrm{FP}_t(\tau)+\mathrm{TN}_t(\tau)}
+\]
 
-\subsection{電極寄与}
+である（$\tau$ は決定関数 $f_t$ の閾値）．
+ROC曲線は $(\mathrm{FPR}_t(\tau), \mathrm{TPR}_t(\tau))$ を
+$\tau$ について変化させた軌跡であり，
+その下面積をAUCとした：
 
-被験者ごとに寄与電極は異なった．
+\[
+\mathrm{AUC}_t
+=
+\int_{0}^{1} \mathrm{TPR}_t\!\left(\mathrm{FPR}_t^{-1}(u)\right)\,du.
+\]
 
-主な寄与電極：
+ここで $\mathrm{FPR}_t^{-1}(u)$ は偽陽性率が$u$となる閾値に対応する真陽性率を返す関数である．
+実装では離散ラベル $\hat{y}_{i,t}$ ではなく，
+各foldで一度も訓練に使われていない試行の連続的な決定関数値
 
-\begin{itemize}
-\item T7
-\item T8
-\item Fz
-\item O1
-\item O2
-\end{itemize}
+\[
+s_{i,t}^{\mathrm{OOF}}
+=
+f_t^{(k(i))}\!\left(\tilde{\mathbf{x}}_{i,t}\right)
+\]
 
-一方で Pz の寄与は比較的小さかった．
+を全試行分集め，$M_t=\mathrm{AUC}(\mathbf{y},\mathbf{s}_t^{\mathrm{OOF}})$ とした．
+ここで $k(i)$ は試行$i$がテストデータに含まれるfoldである．
+すなわち各試行は，ただ1回だけテスト側に現れ，
+そのときの決定関数値のみが $s_{i,t}^{\mathrm{OOF}}$ に入る．
+同値な解釈として，AUCは
 
-\subsection{個人差}
+\[
+\mathrm{AUC}_t
+=
+\Pr\left(s_{t}^{+} > s_{t}^{-}\right)
++\frac{1}{2}\Pr\left(s_{t}^{+}=s_{t}^{-}\right)
+\]
 
-動物刺激および食べ物刺激において，
+であり，$s_t^+$ は既知語試行，$s_t^-$ は擬似語試行のout-of-fold決定関数値である．
+ランダム分類の期待値は $\mathrm{AUC}_{\mathrm{chance}}=0.5$ である．
+本研究の主要指標として $M_t = \mathrm{AUC}_t$ を用いた．
 
-\begin{itemize}
-\item T8優位な被験者
-\item Fz優位な被験者
-\item O1/O2優位な被験者
-\end{itemize}
+\paragraph{Balanced accuracy}
+クラス不均衡の影響を抑える補助指標として，
+balanced accuracy（BA）も算出した．
+BAはAUCと異なり単一閾値での分類精度を評価する指標であり，
+本研究では $\tau=0$ における out-of-fold 予測
 
-が存在した．
+\[
+\hat{y}_{i,t}^{\mathrm{OOF}}
+=
+\begin{cases}
+1, & s_{i,t}^{\mathrm{OOF}} \geq 0, \\
+0, & s_{i,t}^{\mathrm{OOF}} < 0
+\end{cases}
+\]
 
-しかし，前頭・側頭・後頭領域が繰り返し関与する点は共通していた．
+から混同行列を構成した．
+このときの真陽性数などを
+$\mathrm{TP}_t, \mathrm{FP}_t, \mathrm{TN}_t, \mathrm{FN}_t$ と書き，
+
+\[
+\mathrm{BA}_t
+=
+\frac{1}{2}
+\left(
+\underbrace{
+\frac{\mathrm{TP}_t}{\mathrm{TP}_t+\mathrm{FN}_t}
+}_{\text{既知語に対する正答率}}
++
+\underbrace{
+\frac{\mathrm{TN}_t}{\mathrm{TN}_t+\mathrm{FP}_t}
+}_{\text{擬似語に対する正答率}}
+\right).
+\]
+
+$\mathrm{BA}_t=0.5$ がチャンスレベルである．
+
+\subsection{置換検定}
+
+\paragraph{点別の経験的$p$値}
+観測された $M_t^{\mathrm{obs}}$ が偶然に生じうるかを，
+ラベル置換検定で評価した．
+帰無仮説は，各時点$t$において真の分類性能がチャンスレベル
+（$\mathrm{AUC}_t=0.5$）以下であることとした．
+刺激語 $g \in \mathcal{G}$ の条件ラベルを
+
+\[
+y_g \in \{0,1\}
+\qquad
+\left(
+y_g = y_i \ \text{for all}\ i \ \text{with}\ g_i=g
+\right)
+\]
+
+と定義する．
+置換回数を $R$ とし，第 $r$ 回目（$r=1,\ldots,R$）の手順は次のとおりである：
+
+\begin{enumerate}
+    \item 刺激語$g \in \mathcal{G}$のラベル$y_g$をランダムにシャッフルし，
+    置換ラベル $y_g^{(r)}$ を得る．
+    \item Group CVのfold構造（$g_i$ の分割）は固定した．
+    \item 各試行には，同じ刺激語に属する全試行で共通の置換ラベル
+    $y_i^{(r)} = y_{g_i}^{(r)}$ を割り当てた．
+    \item 観測データと同一手順で前処理，標準化，SVM学習を行い，
+    置換性能 $M_t^{(r)}$ を算出する．
+\end{enumerate}
+
+したがって，同一刺激語に属する試行が置換後に既知語と擬似語へ分裂することはない．
+既知語・擬似語の刺激語数は置換後も保存される．
+
+時点$t$の片側経験的$p$値は
+
+\[
+p_t
+=
+\frac{
+1+
+\sum_{r=1}^{R}
+\mathbb{I}\!\left(
+M_t^{(r)} \geq M_t^{\mathrm{obs}}
+\right)
+}{
+R+1
+}
+\]
+
+と定義した．
+$\mathbb{I}(\cdot)$ は指示関数（条件が真なら1，偽なら0）である．
+分母を $R+1$ とすることで，$p_t$ が必ず $(0,1]$ に入るようにした
+\cite{Maris2007}．
+本研究では，事前仮説を「分類性能がチャンスレベルより高い」
+（$M_t>0.5$）としたため片側検定を用いた．
+
+\paragraph{max-statistic FWER補正}
+時系列上の多数の時点検定による偽陽性を抑えるため，
+max-statistic によるFamily-Wise Error Rate（FWER）補正を行った．
+観測データから得た時点$t$の性能を $M_t^{\mathrm{obs}}$ とする．
+各置換反復$r$について，時間方向の最大統計量を
+
+\[
+M_{\max}^{(r)}
+=
+\max_{t \in \mathcal{T}} M_t^{(r)}
+\]
+
+とした．
+時点$t$におけるFWER補正$p$値は
+
+\[
+p_{t,\mathrm{FWER}}
+=
+\frac{
+1+
+\sum_{r=1}^{R}
+\mathbb{I}\!\left(
+M_{\max}^{(r)} \geq M_t^{\mathrm{obs}}
+\right)
+}{
+R+1
+}
+\]
+
+として算出した．
+この手順は，「もし全体で最大のAUC上昇が観測値 $M_t^{\mathrm{obs}}$ 程度であれば，
+置換分布の最大値 $M_{\max}^{(r)}$ はどの程度しばしばそれ以上になるか」
+を各時点で評価するものである．
+有意水準は $\alpha=0.05$ とした．
+解析コードはクラスタ質量補正も出力するが，本稿の図と本文では
+max-statistic FWER補正を主な多重比較補正として報告した．
+
+\subsection{Haufe変換}
+
+\paragraph{動機}
+線形SVMの重み $\mathbf{w}_t$ は，条件差そのものではなく，
+「分類に有用な読み出し方向」を表す．
+電極間の相関（体積伝導など）を打ち消す成分も含まれるため，
+$|w_{t,e}|$ が大きい電極が必ずしも条件差の大きい電極ではない
+\cite{Haufe2014}．
+そこで，共分散構造を考慮して重みを標準化されたセンサー特徴空間上のパターンへ変換する
+Haufe変換を用いた．
+
+\paragraph{共分散行列とパターン}
+各fold $k$ の訓練データから得た標準化特徴行列を
+$\tilde{\mathbf{X}}_t^{(k)} \in \mathbb{R}^{N_{\mathrm{train}} \times 160}$
+（各行が $\tilde{\mathbf{x}}_{i,t}^{\top}$）とする．
+まず各列（特徴次元）について訓練データ平均を引き，
+$\bar{\tilde{\mathbf{x}}}_t^{(k)}$ を中心とする．
+共分散行列は
+
+\[
+\boldsymbol{\Sigma}_{\tilde{x},t}^{(k)}
+=
+\frac{1}{N_{\mathrm{train}}-1}
+\left(
+\tilde{\mathbf{X}}_t^{(k)\top}
+\left(
+\tilde{\mathbf{X}}_t^{(k)}
+-
+\mathbf{1}\bar{\tilde{\mathbf{x}}}_t^{(k)\top}
+\right)
+\right)
+\in \mathbb{R}^{160 \times 160}
+\]
+
+で与えられる．
+標準化はddof=0で行い，共分散行列はddof=1で推定したため，
+これは厳密な相関行列ではなく，標準化特徴空間における共分散行列である．
+
+1次元の分類器出力 $s_t=\mathbf{w}_t^{\top}\tilde{\mathbf{x}}$ に対する
+Haufeパターンの一般形は，各fold $k$ について
+
+\[
+\mathbf{a}_t^{(k)}
+=
+\frac{
+\boldsymbol{\Sigma}_{\tilde{x},t}^{(k)}\mathbf{w}_t^{(k)}
+}{
+\mathbf{w}_t^{(k)\top}\boldsymbol{\Sigma}_{\tilde{x},t}^{(k)}\mathbf{w}_t^{(k)}
+}
+\]
+
+と書ける．
+分母は全特徴次元に共通のスカラーであり，本研究では空間分布の相対値を比較するため，
+スケール因子を省略した比例形
+
+\[
+\mathbf{a}_t^{(k)}
+\propto
+\boldsymbol{\Sigma}_{\tilde{x},t}^{(k)}\mathbf{w}_t^{(k)}
+\]
+
+を用いた．
+この $\mathbf{a}_t^{(k)}$ は元の電位単位（$\mu$V）に戻した量ではなく，
+標準化されたセンサー特徴空間における分類器出力関連パターンである．
+
+Haufeパターンは各foldの訓練データから算出した．
+160次元ベクトル $\mathbf{a}_t^{(k)}$ は，
+20サンプル$\times$8電極へ
+
+\[
+A_{t}^{(k)} \in \mathbb{R}^{20 \times 8},
+\qquad
+A_{t,\ell,e}^{(k)} = a_{t,8(\ell-1)+e}^{(k)}
+\]
+
+と再配置し，時間窓内サンプル方向に平均して
+
+\[
+a_{t,e}^{(k)}
+=
+\frac{1}{20}
+\sum_{\ell=1}^{20}
+A_{t,\ell,e}^{(k)}
+\]
+
+とした．
+SVMのクラス順序を既知語$=1$，擬似語$=0$に固定したため，
+fold間で事後的な符号反転は行わなかった．
+図では，foldごとのパターンの絶対値を先に取り，
+その後fold間で平均した平均絶対値
+
+\[
+\overline{|a|}_{t,e}
+=
+\frac{1}{K}
+\sum_{k=1}^{K}
+\left|a_{t,e}^{(k)}\right|
+\]
+
+により，電極$e$における分類器出力関連パターンの大きさを記述した．
+絶対値表示では条件方向（既知語側か擬似語側か）は失われるため，
+符号付きパターンは解釈の補助情報として扱った．
+
+\subsection{被験者内におけるfold間集約}
+
+本稿では1名の被験者データを対象としたため，
+参加者間の群統計は行っていない．
+分類性能は同一被験者内のout-of-fold決定関数値を集約して算出し，
+Haufeパターンについては，
+foldごとのパターンを時間窓内サンプル方向に平均し，さらにfold間で平均して報告した．
+
+\section{結果}
+
+本節では，(1) いつ識別できるか，(2) 統計的にどこまで言えるか，
+(3) どの電極分布に関連するか，の順に整理する．
+
+\subsection{時間分解デコーディング}
+
+Group Cross-Validation 下の time-resolved decoding では，
+意味確定後のAUCが複数の時間帯で記述的にチャンスレベル（0.5）を上回った
+（図\ref{fig:decoding}，表\ref{tab:summary}）．
+最大AUCは270~ms付近で0.79であった．
+
+\begin{table}[htbp]
+\centering
+\caption{主要な時間帯におけるデコーディング結果（代表被験者1名）}
+\label{tab:summary}
+\begin{tabular}{lccc}
+\toprule
+時間帯 (ms) & 最大AUC & 点別$p<0.05$の範囲 & 解釈上の位置づけ \\
+\midrule
+50--100   & 0.78--0.80 & 50--70~ms & 早期AUC上昇 \\
+250--300  & 0.79       & 250--280~ms & 語彙・意味処理関連帯 \\
+550--750  & 0.60--0.71 & なし & 後期再評価候補 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{center}
+\refstepcounter{figure}\label{fig:decoding}
+\centering
+\includegraphics[width=0.88\linewidth]{time_resolved_decoding_auc.png}
+\par\vspace{0.5em}
+\parbox{0.88\linewidth}{\centering\small
+図\thefigure:
+刺激語単位Group Cross-Validation による時間分解SVMのAUC．
+破線はチャンスレベル（0.5），縦破線は意味確定（0~ms）．}
+\end{center}
+
+\subsection{置換検定}
+
+ラベル置換検定では，50--70~msおよび250--280~msで点別$p<0.05$が得られたが，
+FWER補正後はいずれの時点でも$\alpha=0.05$を下回らなかった（図\ref{fig:perm}）．
+したがって，25刺激語を用いた単一参加者の探索的所見として解釈する必要がある．
+
+\begin{center}
+\refstepcounter{figure}\label{fig:perm}
+\centering
+\includegraphics[width=0.88\linewidth]{group_permutation_test_pvalues.png}
+\par\vspace{0.5em}
+\parbox{0.88\linewidth}{\centering\small
+図\thefigure:
+置換検定の結果．青線は点別$p$値，橙線はmax-statistic FWER補正後の$p$値を示す．
+破線は有意水準$\alpha=0.05$である．}
+\end{center}
+
+\subsection{空間パターン（Haufe変換）}
+
+SVM重みとHaufeパターンは一致せず，
+Haufe変換後にO2，T8，T7で分類器出力関連パターンの大きさが強調された（図\ref{fig:haufe-bar}）．
+時間$\times$電極では，100~ms付近のT8・O2，
+250--300~msのT8・O2・Fz，
+600--700~msの側頭・後頭・前頭電極で大きな値が観察された（図\ref{fig:haufe-time}）．
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{svm_weight_vs_haufe_channel_summary.png}
+\caption{
+電極別SVM重み（青）とHaufeパターン（橙）の平均絶対値．
+}
+\label{fig:haufe-bar}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{haufe_pattern_abs_heatmap.png}
+\caption{
+Haufeパターンの時間$\times$電極ヒートマップ（平均絶対値）．
+}
+\label{fig:haufe-time}
+\end{figure}
+
+既知語と擬似語のERP差は前頭部（Fp1）および側頭部（T7）で
+50--350~msおよび650~ms以降に観察され，デコーディング結果と整合的であった．
+ERP図は本稿では省略した．
 
 \section{考察}
 
-本研究では，意味形成に対応すると考えられる2つの時間帯が観察された．
+\subsection{主要所見}
 
-第一段階（200--300ms）は意味候補の活性化，
-第二段階（500--700ms）は意味表象の安定化あるいは再確認過程を反映している可能性がある．
+本研究は，意味確定文字を基準とした逐次提示課題において，
+既知語と擬似語のEEGに時間依存的なAUC上昇が見られるかを調べた
+パイロット解析である．
+Group Cross-Validation 下でもAUCが記述的にチャンスを上回る時間帯があったことから，
+語の丸暗記だけでなく未学習刺激語にもある程度一般化する条件情報を
+捉えた可能性がある．
+一方，多重比較補正後の有意性は得られず，結果は探索的に解釈すべきである．
 
-また，被験者ごとに寄与電極が異なることから，
-意味処理の神経表現には個人差が存在する可能性が示唆された．
+\subsection{時間的解釈}
 
-一方で，前頭・側頭・後頭領域が共通して関与することから，
-意味形成には広域ネットワークが関与していると考えられる．
+50--100~msの早期AUC上昇は，窓中心時刻に基づく記述であり，
+実際には各中心時刻の前後10~msのEEGを用いている．
+また，ゼロ位相フィルタの影響もあるため，
+この時間帯を意味処理として断定することはできない．
+視覚的符号化と文字列統合，
+語彙候補の絞り込みが重なる時間帯と考えられる．
+250--300~msのピークは，擬似語に対するN400様の語彙・意味不一致処理
+\cite{Kutas1980,Holcomb1999,Kutas2011}と時間的に重なり，
+既知語では意味表象へのアクセス，
+擬似語では語彙探索の継続を反映している可能性がある．
+550~ms以降の上昇は再評価・安定化の候補であるが，統計的支持は弱い．
 
-\section{限界}
+\subsection{空間的解釈と限界}
 
-\begin{itemize}
-\item 被験者数が少ない
-\item 電極数が8chに限定されている
-\item SVM重みは神経活動そのものではなく分類寄与を表す
-\end{itemize}
+Haufe変換により，条件識別に関連するパターンが
+側頭・後頭電極に相対的に集中することが示された．
+ただし8電極配置では活動源の特定はできない．
+本研究の限界は，(1) 被験者1名・25刺激語，
+(2) 既知語と擬似語の統語統制の不完全さ，
+(3) max-statistic FWER補正後に有意性が得られなかったこと，
+(4) Haufeパターンが標準化されたセンサー特徴空間上の関連分布にとどまること，である．
 
 \section{結論}
 
-逐次文字提示による意味形成過程は，
-200--300msおよび500--700msに特徴的な情報を含む可能性が示された．
+逐次文字提示課題では，意味確定後50--100~msおよび250--300~ms付近で
+既知語と擬似語のEEGに記述的なAUC上昇が観察された（最大AUC$=0.79$）．
+Haufeパターンは側頭・後頭電極を中心とする時間依存的分布を示した．
+これらは探索的所見であるが，意味形成を複数段階の時間的過程として
+検証する実験・解析枠組みとして有用である．
 
-また，時間構造には共通性が認められる一方で，
-その神経表現には個人差が存在することが示唆された．
+\section{今後の課題}
+
+今後は，まず参加者数および刺激語数を増やし，
+本研究で観察されたAUC上昇が参加者間で再現するかを検証する必要がある．
+特に，本研究ではmax-statistic FWER補正後の有意性が得られなかったため，
+統計的検出力を高めたうえで，点別有意性ではなく補正後有意性を基準に評価することが重要である．
+
+刺激設計については，既知語と擬似語の間で，
+文字数，文字頻度，文字遷移確率，音韻的自然さ，語彙親密度などをより厳密に統制する必要がある．
+これにより，意味処理に由来する情報と，視覚的・正書法的特徴に由来する情報を分離しやすくなる．
+
+解析面では，ERP解析とデコーディング解析を統合し，
+N400様成分の振幅差とAUC上昇がどの程度対応するかを検討する必要がある．
+また，Temporal Generalization解析を用いれば，
+ある時点で学習された表現が後続時点にも維持されるのか，
+あるいは時間帯ごとに異なる表現へ移行するのかを評価できる
+\cite{King2014}．
+
+さらに，高密度EEGまたは他の脳活動計測法を用いることで，
+Haufeパターンで示された側頭・後頭電極中心の分布が，
+どの神経基盤に対応するのかをより精密に検討できる．
+ただし，Haufeパターンは分類器出力関連のセンサー空間パターンであり，
+活動源そのものではないため，今後も空間的解釈には慎重さが必要である．
+
+\begin{thebibliography}{99}
+
+\bibitem{Kutas1980}
+Kutas, M. and Hillyard, S. A.:
+Reading senseless sentences:
+Brain potentials reflect semantic incongruity,
+\textit{Science},
+Vol.~207, No.~4427, pp.~203--205, 1980.
+
+\bibitem{Holcomb1999}
+Holcomb, P. J. and Neville, H. J.:
+Anatomic specificity of semantic processing in the brain,
+\textit{Journal of Cognitive Neuroscience},
+Vol.~11, No.~6, pp.~653--666, 1999.
+
+\bibitem{Kutas2011}
+Kutas, M. and Federmeier, K. D.:
+Thirty years and counting:
+Finding meaning in the N400 component of the event-related brain potential,
+\textit{Annual Review of Psychology},
+Vol.~62, pp.~621--647, 2011.
+
+\bibitem{McClelland1981}
+McClelland, J. L. and Rumelhart, D. E.:
+An interactive activation model of context effects in letter perception:
+Part 1. An account of basic findings,
+\textit{Psychological Review},
+Vol.~88, No.~5, pp.~375--407, 1981.
+
+\bibitem{Dehaene2011}
+Dehaene, S. and Cohen, L.:
+The unique role of the visual word form area in reading,
+\textit{Trends in Cognitive Sciences},
+Vol.~15, No.~6, pp.~254--262, 2011.
+
+\bibitem{Grainger2014}
+Grainger, J. and Dufau, S.:
+The front end of visual word recognition,
+in \textit{Current Issues in the Psychology of Language},
+Psychology Press, pp.~88--110, 2014.
+
+\bibitem{Varoquaux2017}
+Varoquaux, G. et al.:
+Assessing and tuning brain decoders:
+Cross-validation, caveats, and guidelines,
+\textit{NeuroImage},
+Vol.~145, pp.~166--180, 2017.
+
+\bibitem{Haufe2014}
+Haufe, S., Meinecke, F., G\"orgen, K., D\"ahne, S.,
+Haynes, J.-D., Blankertz, B. and Bie{\ss}mann, F.:
+On the interpretation of weight vectors of linear models in multivariate neuroimaging,
+\textit{NeuroImage},
+Vol.~87, pp.~96--110, 2014.
+
+\bibitem{Maris2007}
+Maris, E. and Oostenveld, R.:
+Nonparametric statistical testing of EEG- and MEG-data,
+\textit{Journal of Neuroscience Methods},
+Vol.~164, No.~1, pp.~177--190, 2007.
+
+\bibitem{King2014}
+King, J.-R. and Dehaene, S.:
+Characterizing the dynamics of mental representations:
+The temporal generalization method,
+\textit{Trends in Cognitive Sciences},
+Vol.~18, No.~4, pp.~203--210, 2014.
+
+\end{thebibliography}
 
 \end{document}
