@@ -1,4 +1,4 @@
-This is LuaHBTeX, Version 1.22.0 (TeX Live 2025)  (format=lualatex 2025.12.15)  22 JUN 2026 18:42
+This is LuaHBTeX, Version 1.22.0 (TeX Live 2025)  (format=lualatex 2025.12.15)  23 JUN 2026 11:00
  restricted system commands enabled.
  file:line:error style messages enabled.
 **c:/Users/tanaka/Desktop/paper/逐次文字提示課題における意味形成過程の時間的推移と個人差/paper
@@ -851,121 +851,125 @@ LaTeX Font Info:    Font shape `JT3/gt/m/n' will be
 LaTeX Font Info:    Font shape `JY3/gt/m/n' will be
 (Font)              scaled to size 8.32242pt on input line 26.
 (load cache: extra_haranoajigothic-medium.luc)(load cache: extra_lmsans9-regular.luc)
-LaTeX Font Info:    Calculating math sizes for size <9.85501> on input line 43.
+LaTeX Font Info:    Calculating math sizes for size <9.85501> on input line 45.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <4.5> not available
-(Font)              size <5> substituted on input line 43.
+(Font)              size <5> substituted on input line 45.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <4.5> not available
-(Font)              size <5> substituted on input line 43.
+(Font)              size <5> substituted on input line 45.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <4.5> not available
-(Font)              size <5> substituted on input line 43.
+(Font)              size <5> substituted on input line 45.
 
 LaTeX Font Info:    Font shape `JY3/mc/m/n' will be
-(Font)              scaled to size 5.82565pt on input line 43.
+(Font)              scaled to size 5.82565pt on input line 45.
 LaTeX Font Info:    Font shape `JY3/mc/m/n' will be
-(Font)              scaled to size 4.16121pt on input line 43.
+(Font)              scaled to size 4.16121pt on input line 45.
 LaTeX Font Info:    Font shape `JT3/mc/m/n' will be
-(Font)              scaled to size 13.31584pt on input line 53.
+(Font)              scaled to size 13.31584pt on input line 55.
 LaTeX Font Info:    Font shape `JY3/mc/m/n' will be
-(Font)              scaled to size 13.31584pt on input line 53.
+(Font)              scaled to size 13.31584pt on input line 55.
 LaTeX Font Info:    Font shape `JT3/gt/m/n' will be
-(Font)              scaled to size 13.31584pt on input line 53.
+(Font)              scaled to size 13.31584pt on input line 55.
 LaTeX Font Info:    Font shape `JY3/gt/m/n' will be
-(Font)              scaled to size 13.31584pt on input line 53.
+(Font)              scaled to size 13.31584pt on input line 55.
 (load cache: extra_lmsans12-regular.luc) [1
 
 {c:/texlive/2025/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
 LaTeX Font Info:    Font shape `JT3/gt/m/n' will be
-(Font)              scaled to size 11.09656pt on input line 125.
+(Font)              scaled to size 11.09656pt on input line 127.
 LaTeX Font Info:    Font shape `JY3/gt/m/n' will be
-(Font)              scaled to size 11.09656pt on input line 125.
+(Font)              scaled to size 11.09656pt on input line 127.
  [2]
-<images/visual_stimulus.png, id=142, 831.85782pt x 449.42906pt>
+<images/visual_stimulus.png, id=150, 831.85782pt x 449.42906pt>
 File: images/visual_stimulus.png Graphic file (type png)
 <use images/visual_stimulus.png>
-Package luatex.def Info: images/visual_stimulus.png  used on input line 151.
+Package luatex.def Info: images/visual_stimulus.png  used on input line 153.
 (luatex.def)             Requested size: 373.3035pt x 201.68571pt.
-LaTeX Font Info:    Calculating math sizes for size <10.95001> on input line 155.
+LaTeX Font Info:    Calculating math sizes for size <10.95001> on input line 157.
 LaTeX Font Info:    Font shape `JY3/mc/m/n' will be
-(Font)              scaled to size 6.47295pt on input line 155.
+(Font)              scaled to size 6.47295pt on input line 157.
 LaTeX Font Info:    Font shape `JY3/mc/m/n' will be
-(Font)              scaled to size 4.62357pt on input line 155.
-<images/eeg_electrode_layout.png, id=143, 147.55125pt x 180.675pt>
+(Font)              scaled to size 4.62357pt on input line 157.
+<images/eeg_electrode_layout.png, id=151, 147.55125pt x 180.675pt>
 File: images/eeg_electrode_layout.png Graphic file (type png)
 <use images/eeg_electrode_layout.png>
-Package luatex.def Info: images/eeg_electrode_layout.png  used on input line 177.
+Package luatex.def Info: images/eeg_electrode_layout.png  used on input line 179.
 (luatex.def)             Requested size: 113.81102pt x 139.36276pt.
  [3<./images/visual_stimulus.png>](load cache: extra_lmmono10-regular.luc)
 LaTeX Font Info:    Font shape `JT3/gt/m/n' will be
-(Font)              scaled to size 9.24713pt on input line 201.
+(Font)              scaled to size 9.24713pt on input line 203.
 LaTeX Font Info:    Font shape `JY3/gt/m/n' will be
-(Font)              scaled to size 9.24713pt on input line 201.
-
+(Font)              scaled to size 9.24713pt on input line 203.
+ [4<./images/eeg_electrode_layout.png>]
 
 LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <4.5> not available
-(Font)              size <5> substituted on input line 235.
+(Font)              size <5> substituted on input line 262.
 
 LaTeX Font Info:    Font shape `JY3/gt/m/n' will be
-(Font)              scaled to size 5.82565pt on input line 235.
+(Font)              scaled to size 5.82565pt on input line 262.
 LaTeX Font Info:    Font shape `JY3/gt/m/n' will be
-(Font)              scaled to size 4.16121pt on input line 235.
+(Font)              scaled to size 4.16121pt on input line 262.
 
 LaTeX Font Warning: Font shape `OML/cmm/b/it' in size <4.5> not available
-(Font)              size <5> substituted on input line 251.
+(Font)              size <5> substituted on input line 278.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/b/n' in size <4.5> not available
-(Font)              size <5> substituted on input line 251.
+(Font)              size <5> substituted on input line 278.
 
-[4<./images/eeg_electrode_layout.png>](load cache: extra_lmsans10-regular.luc)
+(load cache: extra_lmsans10-regular.luc)
 LaTeX Font Info:    Font shape `JY3/gt/m/n' will be
-(Font)              scaled to size 6.47295pt on input line 260.
+(Font)              scaled to size 6.47295pt on input line 287.
 LaTeX Font Info:    Font shape `JY3/gt/m/n' will be
-(Font)              scaled to size 4.62357pt on input line 260.
- [5] [6] [7](load cache: extra_lmroman7-regular.luc)
+(Font)              scaled to size 4.62357pt on input line 287.
+[5] [6] [7](load cache: extra_lmroman7-regular.luc)
 LaTeX Font Info:    Font shape `JT3/mc/m/n' will be
-(Font)              scaled to size 6.47295pt on input line 555.
+(Font)              scaled to size 6.47295pt on input line 582.
 (load cache: extra_lmroman5-regular.luc)
 LaTeX Font Info:    Font shape `JT3/mc/m/n' will be
-(Font)              scaled to size 4.62357pt on input line 555.
- [8] [9]
-<images/time_resolved_decoding_auc.png, id=223, 722.7pt x 433.62pt>
+(Font)              scaled to size 4.62357pt on input line 582.
+ [8] [9] [10]
+<images/erp_difference_heatmap.png, id=238, 795.6927pt x 353.03896pt>
+File: images/erp_difference_heatmap.png Graphic file (type png)
+<use images/erp_difference_heatmap.png>
+Package luatex.def Info: images/erp_difference_heatmap.png  used on input line 815.
+(luatex.def)             Requested size: 400.61703pt x 177.74725pt.
+<images/time_resolved_decoding_auc.png, id=241, 722.7pt x 433.62pt>
 File: images/time_resolved_decoding_auc.png Graphic file (type png)
 <use images/time_resolved_decoding_auc.png>
-Package luatex.def Info: images/time_resolved_decoding_auc.png  used on input line 799.
+Package luatex.def Info: images/time_resolved_decoding_auc.png  used on input line 848.
 (luatex.def)             Requested size: 400.61703pt x 240.37082pt.
- [10]
-<images/group_permutation_test_pvalues.png, id=232, 860.013pt x 353.03896pt>
+ [11<./images/erp_difference_heatmap.png>]
+<images/group_permutation_test_pvalues.png, id=251, 860.013pt x 353.03896pt>
 File: images/group_permutation_test_pvalues.png Graphic file (type png)
 <use images/group_permutation_test_pvalues.png>
-Package luatex.def Info: images/group_permutation_test_pvalues.png  used on input line 816.
+Package luatex.def Info: images/group_permutation_test_pvalues.png  used on input line 865.
 (luatex.def)             Requested size: 400.61703pt x 164.4523pt.
- [11<./images/time_resolved_decoding_auc.png><./images/group_permutation_test_pvalues.png>]
-<images/svm_weight_vs_haufe_channel_summary.png, id=244, 650.43pt x 361.35pt>
+<images/svm_weight_vs_haufe_channel_summary.png, id=254, 650.43pt x 361.35pt>
 File: images/svm_weight_vs_haufe_channel_summary.png Graphic file (type png)
 <use images/svm_weight_vs_haufe_channel_summary.png>
-Package luatex.def Info: images/svm_weight_vs_haufe_channel_summary.png  used on input line 834.
+Package luatex.def Info: images/svm_weight_vs_haufe_channel_summary.png  used on input line 883.
 (luatex.def)             Requested size: 373.3035pt x 207.39418pt.
-<images/haufe_pattern_abs_heatmap.png, id=245, 867.24pt x 361.35pt>
+<images/haufe_pattern_abs_heatmap.png, id=255, 867.24pt x 361.35pt>
 File: images/haufe_pattern_abs_heatmap.png Graphic file (type png)
 <use images/haufe_pattern_abs_heatmap.png>
-Package luatex.def Info: images/haufe_pattern_abs_heatmap.png  used on input line 843.
+Package luatex.def Info: images/haufe_pattern_abs_heatmap.png  used on input line 892.
 (luatex.def)             Requested size: 400.61703pt x 166.92326pt.
- [12<./images/svm_weight_vs_haufe_channel_summary.png><./images/haufe_pattern_abs_heatmap.png>] [13](load cache: extra_lmroman10-italic.luc)
+ [12<./images/time_resolved_decoding_auc.png><./images/group_permutation_test_pvalues.png>] [13<./images/svm_weight_vs_haufe_channel_summary.png><./images/haufe_pattern_abs_heatmap.png>](load cache: extra_lmroman10-italic.luc)
 LaTeX Font Info:    Font shape `JT3/mc/m/it' in size <10> not available
-(Font)              Font shape `JT3/mc/m/n' tried instead on input line 928.
+(Font)              Font shape `JT3/mc/m/n' tried instead on input line 976.
 LaTeX Font Info:    Font shape `JT3/mc/m/n' will be
-(Font)              scaled to size 8.44485pt on input line 928.
+(Font)              scaled to size 8.44485pt on input line 976.
 LaTeX Font Info:    Font shape `JY3/mc/m/it' in size <10> not available
-(Font)              Font shape `JY3/mc/m/n' tried instead on input line 928.
+(Font)              Font shape `JY3/mc/m/n' tried instead on input line 976.
 LaTeX Font Info:    Font shape `JY3/mc/m/n' will be
-(Font)              scaled to size 8.44485pt on input line 928.
- [14] (./paper.aux)
+(Font)              scaled to size 8.44485pt on input line 976.
+ [14] [15] (./paper.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-11-14>
@@ -976,23 +980,23 @@ LaTeX Font Warning: Size substitutions with differences
 (Font)              up to 0.5pt have occurred.
 
 Package rerunfilecheck Info: File `paper.out' has not changed.
-(rerunfilecheck)             Checksum: 465853AFC7B868350C3B5CA64C120F31;2449.
+(rerunfilecheck)             Checksum: 27E0E70C74E6301FAA5778D4EDF96B89;2612.
 )
 
 Here is how much of LuaTeX's memory you used:
- 12440 strings out of 476081
- 244637,662416 words of node,token memory allocated
- 1655 words of node memory still in use:
-   10 hlist, 2 vlist, 5 rule, 2 glue, 4 kern, 1 glyph, 476 attribute, 56 glue_spec, 54 attribute_list, 1 write, 13 user_defined nodes
-   avail lists: 1:35,2:52524,3:449,4:213,5:226,6:40,7:8387,8:71,9:3496,10:35,11:298
- 34530 multiletter control sequences out of 65536+600000
+ 12459 strings out of 476081
+ 195704,662416 words of node,token memory allocated
+ 1679 words of node memory still in use:
+   10 hlist, 2 vlist, 5 rule, 2 glue, 4 kern, 1 glyph, 487 attribute, 56 glue_spec, 55 attribute_list, 1 write, 13 user_defined nodes
+   avail lists: 1:34,2:47683,3:437,4:205,5:220,6:40,7:8230,8:83,9:3380,10:35,11:286
+ 34542 multiletter control sequences out of 65536+600000
  115 fonts using 86189159 bytes
- 119i,12n,112p,2140b,517s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 119i,12n,112p,2140b,477s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <c:/texlive/2025/texmf-dist/fonts/opentype/public/lm/lmroman10-italic.otf><c:/texlive/2025/texmf-dist/fonts/opentype/public/lm/lmsans10-regular.otf><c:/texlive/2025/texmf-dist/fonts/opentype/public/lm/lmmono10-regular.otf><c:/texlive/2025/texmf-dist/fonts/opentype/public/lm/lmroman10-regular.otf><c:/texlive/2025/texmf-dist/fonts/opentype/public/lm/lmsans12-regular.otf><c:/texlive/2025/texmf-dist/fonts/opentype/public/lm/lmroman9-regular.otf><c:/texlive/2025/texmf-dist/fonts/opentype/public/haranoaji/HaranoAjiGothic-Medium.otf><c:/texlive/2025/texmf-dist/fonts/opentype/public/lm/lmroman12-regular.otf><c:/texlive/2025/texmf-dist/fonts/opentype/public/lm/lmroman17-regular.otf><c:/texlive/2025/texmf-dist/fonts/opentype/public/haranoaji/HaranoAjiMincho-Regular.otf><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx9.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb><c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper.pdf (14 pages, 956501 bytes).
+Output written on paper.pdf (15 pages, 1053553 bytes).
 
-PDF statistics: 398 PDF objects out of 1000 (max. 8388607)
- 318 compressed objects within 4 object streams
- 80 named destinations out of 1000 (max. 131072)
- 201 words of extra memory for PDF output out of 10000 (max. 100000000)
+PDF statistics: 415 PDF objects out of 1000 (max. 8388607)
+ 332 compressed objects within 4 object streams
+ 84 named destinations out of 1000 (max. 131072)
+ 217 words of extra memory for PDF output out of 10000 (max. 100000000)
 

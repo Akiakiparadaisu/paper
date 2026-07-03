@@ -1,0 +1,16 @@
+[0] Config.pm:328> INFO - This is Biber 2.21
+[0] Config.pm:331> INFO - Logfile is 'meaning_lock_eeg_dcm_paper_english.blg'
+[253] biber-MSWIN64:342> INFO - === 
+[368] Biber.pm:421> INFO - Reading 'meaning_lock_eeg_dcm_paper_english.bcf'
+[528] Biber.pm:1002> INFO - Found 13 citekeys in bib section 0
+[547] Biber.pm:4487> INFO - Processing section 0
+[573] Biber.pm:4678> INFO - Looking for bibtex file 'references.bib' for section 0
+[686] bibtex.pm:1713> INFO - LaTeX decoding ...
+[722] bibtex.pm:1519> INFO - Found BibTeX data source 'references.bib'
+[872] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[872] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
+[872] Biber.pm:4307> INFO - Sorting list 'none/global//global/global/global' of type 'entry' with template 'none' and locale 'en-US'
+[872] Biber.pm:4313> INFO - No sort tailoring available for locale 'en-US'
+[881] bbl.pm:676> INFO - Writing 'meaning_lock_eeg_dcm_paper_english.bbl' with encoding 'UTF-8'
+[881] bbl.pm:677> INFO - Converting UTF-8 to TeX macros on output to .bbl
+[894] bbl.pm:779> INFO - Output to meaning_lock_eeg_dcm_paper_english.bbl

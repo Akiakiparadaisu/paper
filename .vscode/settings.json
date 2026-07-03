@@ -9,9 +9,18 @@
         "-file-line-error",
         "%DOC%"
       ]
+    },
+    {
+      "name": "biber",
+      "command": "biber",
+      "args": ["%DOCFILE%"]
     }
   ],
   "latex-workshop.latex.recipes": [
+    {
+      "name": "lualatex -> biber -> lualatex x2",
+      "tools": ["lualatex", "biber", "lualatex", "lualatex"]
+    },
     {
       "name": "lualatex x2",
       "tools": ["lualatex", "lualatex"]

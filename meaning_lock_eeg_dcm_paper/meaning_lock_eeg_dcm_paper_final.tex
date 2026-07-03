@@ -1,0 +1,834 @@
+\begin{filecontents*}{references.bib}
+@article{Friston2003,
+  author  = {Friston, Karl J. and Harrison, Lee and Penny, Will},
+  title   = {Dynamic Causal Modelling},
+  journal = {NeuroImage},
+  year    = {2003},
+  volume  = {19},
+  number  = {4},
+  pages   = {1273--1302},
+  doi     = {10.1016/S1053-8119(03)00202-7}
+}
+@article{David2006,
+  author  = {David, Olivier and Kiebel, Stefan J. and Harrison, Lee M. and Mattout, J{\'e}r{\^o}me and Kilner, James M. and Friston, Karl J.},
+  title   = {Dynamic Causal Modeling of Evoked Responses in {EEG} and {MEG}},
+  journal = {NeuroImage},
+  year    = {2006},
+  volume  = {30},
+  number  = {4},
+  pages   = {1255--1272},
+  doi     = {10.1016/j.neuroimage.2005.10.045}
+}
+@article{Kiebel2006,
+  author  = {Kiebel, Stefan J. and David, Olivier and Friston, Karl J.},
+  title   = {Dynamic Causal Modelling of Evoked Responses in {EEG}/{MEG} with Lead Field Parameterization},
+  journal = {NeuroImage},
+  year    = {2006},
+  volume  = {30},
+  number  = {4},
+  pages   = {1273--1284},
+  doi     = {10.1016/j.neuroimage.2005.12.055}
+}
+@article{Kiebel2009,
+  author  = {Kiebel, Stefan J. and Garrido, Marta I. and Moran, Rosalyn and Chen, Chun-Chuan and Friston, Karl J.},
+  title   = {Dynamic Causal Modeling for {EEG} and {MEG}},
+  journal = {Human Brain Mapping},
+  year    = {2009},
+  volume  = {30},
+  number  = {6},
+  pages   = {1866--1876},
+  doi     = {10.1002/hbm.20775}
+}
+@article{Stephan2010,
+  author  = {Stephan, Klaas E. and Penny, Will D. and Moran, Rosalyn J. and den Ouden, Hanneke E. M. and Daunizeau, Jean and Friston, Karl J.},
+  title   = {Ten Simple Rules for Dynamic Causal Modeling},
+  journal = {NeuroImage},
+  year    = {2010},
+  volume  = {49},
+  number  = {4},
+  pages   = {3099--3109},
+  doi     = {10.1016/j.neuroimage.2009.11.015}
+}
+@article{Daunizeau2011,
+  author  = {Daunizeau, Jean and David, Olivier and Stephan, Klaas E.},
+  title   = {Dynamic Causal Modelling: A Critical Review of the Biophysical and Statistical Foundations},
+  journal = {NeuroImage},
+  year    = {2011},
+  volume  = {58},
+  number  = {2},
+  pages   = {312--322},
+  doi     = {10.1016/j.neuroimage.2009.11.062}
+}
+@article{Kutas1980,
+  author  = {Kutas, Marta and Hillyard, Steven A.},
+  title   = {Reading Senseless Sentences: Brain Potentials Reflect Semantic Incongruity},
+  journal = {Science},
+  year    = {1980},
+  volume  = {207},
+  number  = {4427},
+  pages   = {203--205},
+  doi     = {10.1126/science.7350657}
+}
+@article{Kutas2011,
+  author  = {Kutas, Marta and Federmeier, Kara D.},
+  title   = {Thirty Years and Counting: Finding Meaning in the {N400} Component of the Event-Related Brain Potential},
+  journal = {Annual Review of Psychology},
+  year    = {2011},
+  volume  = {62},
+  pages   = {621--647},
+  doi     = {10.1146/annurev.psych.093008.131123}
+}
+@article{Lau2008,
+  author  = {Lau, Ellen F. and Phillips, Colin and Poeppel, David},
+  title   = {A Cortical Network for Semantics: Decomposing the {N400} with {MEG}, {fMRI}, and Linguistic Analysis},
+  journal = {Trends in Cognitive Sciences},
+  year    = {2008},
+  volume  = {12},
+  number  = {7},
+  pages   = {282--290},
+  doi     = {10.1016/j.tics.2008.03.004}
+}
+@article{MarslenWilson1987,
+  author  = {Marslen-Wilson, William D.},
+  title   = {Functional Parallelism in Spoken Word-Recognition},
+  journal = {Cognition},
+  year    = {1987},
+  volume  = {25},
+  number  = {1--2},
+  pages   = {71--102},
+  doi     = {10.1016/0010-0277(87)90005-9}
+}
+@article{McClelland1986,
+  author  = {McClelland, James L. and Elman, Jeffrey L.},
+  title   = {The {TRACE} Model of Speech Perception},
+  journal = {Cognitive Psychology},
+  year    = {1986},
+  volume  = {18},
+  number  = {1},
+  pages   = {1--86},
+  doi     = {10.1016/0010-0285(86)90015-0}
+}
+@article{Grainger1996,
+  author  = {Grainger, Jonathan and Jacobs, Arthur M.},
+  title   = {Orthographic Processing in Visual Word Recognition: A Multiple Read-Out Model},
+  journal = {Psychological Review},
+  year    = {1996},
+  volume  = {103},
+  number  = {3},
+  pages   = {518--565},
+  doi     = {10.1037/0033-295X.103.3.518}
+}
+@article{Luck2005,
+  author  = {Luck, Steven J.},
+  title   = {An Introduction to the Event-Related Potential Technique},
+  journal = {MIT Press},
+  year    = {2005}
+}
+@article{Widmann2015,
+  author  = {Widmann, Andreas and Schr{\"o}ger, Erich and Maess, Burkhard},
+  title   = {Digital Filter Design for Electrophysiological Data---A Practical Approach},
+  journal = {Journal of Neuroscience Methods},
+  year    = {2015},
+  volume  = {250},
+  pages   = {34--46},
+  doi     = {10.1016/j.jneumeth.2014.08.002}
+}
+@article{Penny2004,
+  author  = {Penny, Will D. and Stephan, Klaas E. and Mechelli, Andrea and Friston, Karl J.},
+  title   = {Comparing Dynamic Causal Models},
+  journal = {NeuroImage},
+  year    = {2004},
+  volume  = {22},
+  number  = {3},
+  pages   = {1157--1172},
+  doi     = {10.1016/j.neuroimage.2004.03.026}
+}
+@article{Schwarz1978,
+  author  = {Schwarz, Gideon},
+  title   = {Estimating the Dimension of a Model},
+  journal = {The Annals of Statistics},
+  year    = {1978},
+  volume  = {6},
+  number  = {2},
+  pages   = {461--464},
+  doi     = {10.1214/aos/1176344136}
+}
+@article{Akaike1974,
+  author  = {Akaike, Hirotugu},
+  title   = {A New Look at the Statistical Model Identification},
+  journal = {IEEE Transactions on Automatic Control},
+  year    = {1974},
+  volume  = {19},
+  number  = {6},
+  pages   = {716--723},
+  doi     = {10.1109/TAC.1974.1100705}
+}
+@article{Makeig2004,
+  author  = {Makeig, Scott and Delorme, Arnaud and Westerfield, Marissa and Jung, Tzyy-Ping and Townsend, Jeanne and Courchesne, Eric and Sejnowski, Terrence J.},
+  title   = {Electroencephalographic Brain Dynamics Following Manually Responded Visual Targets},
+  journal = {PLoS Biology},
+  year    = {2004},
+  volume  = {2},
+  number  = {6},
+  pages   = {e176},
+  doi     = {10.1371/journal.pbio.0020176}
+}
+\end{filecontents*}
+
+\documentclass[a4paper,11pt]{ltjsarticle}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,longtable,array,multirow}
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage{float}
+\usepackage{siunitx}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup[table]{position=top, skip=4pt}
+\captionsetup[figure]{position=bottom, skip=4pt}
+\usepackage[backend=biber,style=numeric,sorting=none,maxbibnames=99]{biblatex}
+\addbibresource{references.bib}
+\usepackage{microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.25em}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\mat}[1]{\bm{#1}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+% 数式で用いる演算子の定義
+\DeclareMathOperator{\vecop}{vec}
+\newcommand{\diff}{\mathrm{d}}
+
+\title{文字逐次提示における意味確定過程の脳波計測と\\電極ベース状態空間モデルによる方向性相互作用の探索}
+\author{Akito Tanaka et al.}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本研究では、ひらがな文字列を一文字ずつ累積提示し、語の意味が一意に定まる「意味確定点」を基準として、既知語と疑似語に対する事象関連電位（event-related potential; ERP）と電極間の方向性相互作用を検討した。
+健康な成人4名（男性2名・女性2名、20代--40代）のEEGを8電極から\SI{1000}{Hz}で記録し、
+群平均ERPでは意味確定点前後の条件差を記述した。
+続いて4名各々のデータセットに電極ベース状態空間モデルを適用し、
+詳細なパラメータ例として参加者Aの結果を示す。
+文字提示イベントと意味確定イベントを外部入力として明示し、条件$q$に対する状態方程式
+\begin{equation*}
+\frac{d\vect{x}_q(t)}{dt}
+=
+\left(\mat{A}+q\mat{B}\right)\vect{x}_q(t)
++
+\vect{c}_{\mathrm{char}}u_{\mathrm{char},q}(t)
++
+\left(\vect{c}_{\mathrm{lock}}+q\vect{d}_{\mathrm{lock}}\right)u_{\mathrm{lock},q}(t)
+\end{equation*}
+を構成した。$\mat{A}$は条件共通の変化率係数、$\mat{B}$は疑似語条件で加わる係数変化、$\vect{c}_{\mathrm{char}}$と$\vect{c}_{\mathrm{lock}}$は入力利得、$\vect{d}_{\mathrm{lock}}$は意味確定入力利得の条件差を表す。
+群平均ERPでは、意味確定直前（\SI{-200}{ms}--\SI{0}{ms}）に左後頭で既知語$>$疑似語、右側頭で疑似語$>$既知語の傾向がみられた。
+\SI{200}{ms}--\SI{400}{ms}では前頭中央の陰性と後頭・頭頂の陽性を伴う空間分布が観察された。
+モデルは行列指数関数による厳密離散化を用いて計算し、ガウス事前分布を用いた最大事後確率推定によりパラメータを求めた。
+候補モデルの比較では、結合変調と意味確定入力差を含む上位モデルが各被験者で支持されたが、最良モデルは被験者間で一致しなかった。
+一方、ERP予測性能は既知語で限定的、疑似語では平均値予測を上回らず、4名全員で交差検証$R^2$は負であった。
+したがって、本結果は電極レベルの探索的方向性モデルとして解釈し、神経解剖学的な因果結合の直接的証拠とはみなさない。
+\end{abstract}
+
+\noindent\textbf{Keywords:} EEG, ERP, semantic disambiguation, pseudoword, state-space model, directed interaction, MAP estimation
+
+\section{背景}
+単語認識は、入力された文字列または音列に整合する複数の語候補を逐次的に活性化し、情報の追加に伴って候補を絞り込む過程として理解できる。Cohort modelやTRACE modelは、
+入力初期には複数候補が並列に活性化され、識別に必要な情報が得られた時点で候補が収束するという考え方を示している\cite{MarslenWilson1987,McClelland1986}。
+視覚単語認識においても、文字レベル、語彙レベル、意味レベルの相互作用が想定される\cite{Grainger1996}。
+
+脳波研究では、意味的不整合や意味アクセスの困難さに関連する陰性電位としてN400が知られている\cite{Kutas1980,Kutas2011}。
+しかし、ERP振幅差やコヒーレンスは、複数電極間の関係を示しても、その情報伝達の方向性や条件依存的変化を与えるわけではない。
+そこで本研究では、意味が定まる時点を実験的に定義し、その前後におけるERPの時間発展を、外部入力と電極間係数を含む状態空間モデルとして記述する。
+
+Dynamic causal modelling（DCM）は、観測信号を生み出す潜在状態の時間発展を生成モデルとして定式化し、
+結合強度と条件依存変化をベイズ的に推定する枠組みである\cite{Friston2003,David2006,Kiebel2009}。
+ただし、本研究の実装は神経集団モデル、lead field、変分自由エネルギーを含まず、電極信号を直接状態として扱う簡略化モデルである。
+したがって、本稿ではこれを正式なEEG-DCMではなく、電極ベース状態空間モデルとして位置づける。
+
+\section{目的}
+本研究の目的は、以下の3点である。
+\begin{enumerate}[label=(\arabic*)]
+  \item 文字逐次提示における意味確定点を再現可能なイベントとして記録する。
+  \item 既知語と疑似語の意味確定前後ERPを比較する。
+  \item 条件差を、入力利得の変化と電極間方向性係数の変化に分けてモデル比較する。
+\end{enumerate}
+
+\subsection{記号一覧}
+本稿で繰り返し用いる主な記号を表\ref{tab:notation}に示す。
+電極インデックス$j$はT7, T8, Fz, Pz, O1, O2の順に対応する。
+条件は既知語を$\mathrm{known}$（モデルでは$q=0$）、疑似語を$\mathrm{pseudo}$（$q=1$）で表す。
+
+\begin{table}[H]
+\centering
+\caption{主要記号一覧}
+\label{tab:notation}
+\begin{tabular}{p{0.22\linewidth}p{0.68\linewidth}}
+\toprule
+記号 & 意味 \\
+\midrule
+$t$, $t_k$ & 連続時間（s）、離散時刻（$t_k=t_0+k\Delta t$） \\
+$\Delta t$ & モデルの時間刻み（\SI{0.01}{s}） \\
+$c$, $q$ & 条件（既知語/疑似語）、条件指標（0/1） \\
+$e$ & 試行番号 \\
+$j$ & 電極番号（6電極） \\
+$k$ & 離散時間インデックス \\
+$y_{c,e,j}(t)$ & 試行$e$の生EEG電位 \\
+$b_{e,j}$ & 試行$e$のベースライン平均 \\
+$\tilde{y}_{c,e,j}(t)$ & ベースライン補正済み電位 \\
+$\bar{y}_{c,j}(t)$ & 条件平均ERP \\
+$z_{c,t,j}$ & 標準化ERP（モデル入力） \\
+$\vect{x}_q(t)$ & 6次元状態ベクトル \\
+$\vect{y}(t)$, $\vect{\varepsilon}(t)$ & 観測ベクトル、観測ノイズ \\
+$\mat{A}$, $\mat{B}$ & 条件共通/条件差の変化率行列 \\
+$A_{ij}$, $B_{ij}$ & ノード$j\to i$の結合係数（\si{s^{-1}}） \\
+$\vect{c}_{\mathrm{char}}$ & 通常文字入力の電極別利得 \\
+$\vect{c}_{\mathrm{lock}}$ & 意味確定入力の既知語基準利得 \\
+$\vect{d}_{\mathrm{lock}}$ & 意味確定入力利得の疑似語--既知語差 \\
+$u_{\mathrm{char},q}(t)$, $u_{\mathrm{lock},q}(t)$ & スカラー外部入力 \\
+$\mat{\Phi}_q$, $\mat{\Gamma}_q$ & 離散化後の状態遷移・入力行列 \\
+$\vect{\theta}$ & 推定パラメータ集合 \\
+$\mathrm{SSE}$, $\mathcal{L}$ & 残差平方和、MAP目的関数 \\
+$n$, $p$ & 観測点数、自由パラメータ数 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{方法}
+\subsection{被験者}
+本研究の被験者は、健康な成人4名（男性20代1名、男性30代1名、女性40代2名）であった。
+本稿の群平均ERPは4名全員のデータを用いる。
+状態空間モデルは4名各データセットに適用し、図\ref{fig:modelselection}--\ref{fig:robustness}に要約する。
+パラメータの詳細例として参加者A（男性20代）の推定値を図\ref{fig:params}に示す。
+
+\subsection{刺激と実験課題}
+刺激は既知語と疑似語の2条件から構成した。
+各項目はひらがなを一文字ずつ累積表示した。
+例えば「きりん」は、\texttt{き}、\texttt{きり}、\texttt{きりん}の順に提示した。
+各項目には、文字列が辞書上の既知語として一意に定まる位置を\texttt{lock\_step}として付与した。
+\texttt{lock\_step}に到達した文字提示開始を、実験上の「意味確定点」と定義した。
+参加者には候補語リストを事前提示せず、自然に読むよう教示した。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{visual_stimulus.png}
+\caption{刺激例}
+\label{fig:visual}
+\end{figure}
+
+\subsection{イベントマーカー}
+刺激提示のタイミングは、Lab Streaming Layer（LSL）を用いてEEGデータと同期して記録した。
+各文字の表示開始時には、条件に応じて\texttt{char\_onset\_known}または\texttt{char\_onset\_pseudo}のイベントマーカーを送信した。
+また、単語の意味が初めて一意に定まる文字の表示開始時には、\texttt{meaning\_lock\_known}または\texttt{meaning\_lock\_pseudo}のイベントマーカーを送信した。
+
+主解析では、既知語条件では\texttt{meaning\_lock\_known}、疑似語条件では\texttt{meaning\_lock\_pseudo}の時点をそれぞれ\SI{0}{ms}とし、
+その前後のEEGデータを条件別にエポック化した。以下では、条件を表す接尾辞を省略し、各文字の表示開始イベントを\texttt{char\_onset}、
+意味確定文字の表示開始イベントを\texttt{meaning\_lock}と表記する。
+
+\subsection{EEG計測と前処理}
+EEGはFp1、Fp2、T7、T8、O1、O2、Fz、Pzの8電極から、サンプリング周波数\SI{1000}{Hz}で記録した。
+EEGに対して、\SI{50}{Hz}のノッチフィルタおよび\SI{0.5}{Hz}--\SI{30}{Hz}の4次Butterworthバンドパスフィルタを、前向き・後向きに適用した\cite{Widmann2015}。
+
+意味確定文字の表示開始時点を\SI{0}{ms}とし、各試行について\SI{-4.8}{s}--\SI{0.8}{s}の区間を切り出した。
+ベースライン補正には\SI{-4.8}{s}--\SI{-4.5}{s}を用い、状態空間モデルの推定には\SI{-4.5}{s}--\SI{0.6}{s}を使用した。
+
+状態空間モデルの計算量を削減するため、前処理後のEEGをアンチエイリアス処理を伴って\SI{100}{Hz}にリサンプリングした。したがって、モデル計算における時間間隔は
+\begin{equation}
+\Delta t=\frac{1}{100}=\SI{0.01}{s}
+\end{equation}
+とした。状態方程式は、この\SI{0.01}{s}間隔の離散時刻において更新した。
+
+\subsection{条件平均ERPと標準化}
+各試行について、意味確定点を時刻0とし、\SI{-4.8}{s}--\SI{0.8}{s}の区間を切り出した。
+ベースライン区間\SI{-4.8}{s}--\SI{-4.5}{s}は、刺激前の安静電位を除くための基準区間である。
+この区間の平均を引くことで、試行ごとの直流オフセットの違いを除去する。
+電極$j$・試行$e$のベースライン平均を$b_{e,j}$とすると、
+ベースライン補正済み信号は
+\begin{equation}
+\tilde{y}_{c,e,j}(t)=y_{c,e,j}(t)-b_{e,j}
+\end{equation}
+と定義する。
+ここで$c\in\{\mathrm{known},\mathrm{pseudo}\}$は条件、$e$は試行番号、$y_{c,e,j}(t)$はフィルタ後の生電位（\si{\micro V}）である。
+すなわち式は「各試行の全時刻から、その試行固有のベースライン平均を引く」操作を表す。
+
+条件$c$に含まれる有効試行数を$N_c$とすると、条件平均ERPは
+\begin{equation}
+\bar{y}_{c,j}(t)=\frac{1}{N_c}\sum_{e=1}^{N_c}\tilde{y}_{c,e,j}(t)
+\end{equation}
+である。
+分子は条件$c$の全試行を足し合わせ、分母$N_c$で割ることで試行平均をとる。
+これにより、単一試行のノイズを低減した代表波形を得る。
+以降、モデルへの入力および適合度評価には$\bar{y}_{c,j}(t)$を用いた。
+
+モデル推定前には、既知語と疑似語を結合した全試行・全時刻について、
+電極$j$ごとに平均0・分散1となるよう標準化した。
+電極$j$の結合平均を$\mu_j$、結合標準偏差を$s_j$とすると、標準化ERPは
+\begin{equation}
+z_{c,t,j}=\frac{\bar{y}_{c,j}(t)-\mu_j}{s_j}
+\end{equation}
+である。
+ここで$t$はモデル時間軸上の離散時刻を表す。
+$z_{c,t,j}$は無次元量であり、値$+1$は「その電極の結合平均より1標準偏差だけ大きい」ことを意味する。
+条件別に独立して標準化すると、$\mu_j,s_j$が条件ごとに異なり、
+条件間の振幅差そのものが式の中で相殺される可能性がある。
+そのため本研究では両条件を結合して同一の$\mu_j,s_j$を用い、
+条件差を保持したままスケールのみを揃えた。
+
+\subsection{群平均ERPと頭皮分布}
+4名のベースライン補正済みERPを、電極$j$・時刻$t$ごとに平均し、
+群平均$\bar{y}_{c,j}(t)$と被験者間標準誤差（SEM）を算出した。
+条件差は
+\begin{equation}
+\Delta\bar{y}_j(t)=\bar{y}_{\mathrm{known},j}(t)-\bar{y}_{\mathrm{pseudo},j}(t)
+\end{equation}
+と定義した。
+$\Delta\bar{y}_j(t)>0$は「時刻$t$・電極$j$で既知語の電位が疑似語より正方向に大きい」ことを意味する。
+
+時間窓$[t_a,t_b]$における頭皮分布は、各電極の窓内平均差を
+標準化スケール（z-score）で求め、
+\begin{equation}
+\Delta z_j(t_a,t_b)=\frac{1}{t_b-t_a}\int_{t_a}^{t_b}\Delta\bar{y}_j(t)\,dt
+\end{equation}
+を6電極から球面補間して可視化した（$\Delta\bar{y}$はベースライン補正後の生電位差）。
+積分は離散データでは台形公式相当の平均和で近似した。
+補間は記述的目的であり、電極間の値を滑らかに結ぶもので、
+ソース定位や統計的検定の結果ではない。
+本稿では、意味確定直前（\SI{-200}{ms}--\SI{0}{ms}）、
+意味確定後早期（\SI{0}{ms}--\SI{200}{ms}）、
+N400相当窓（\SI{200}{ms}--\SI{400}{ms}）、
+その後期（\SI{400}{ms}--\SI{600}{ms}）の4窓を報告する。
+
+\section{電極ベース状態空間モデル}
+4名各データセットに同一の候補モデル集合を適用した。
+以下では式の定義を示し、推定パラメータの具体例として参加者A（男性20代；有効試行：既知語約45，疑似語約48）の最良モデル結果を図\ref{fig:params}に示す。
+
+\subsection{状態変数と観測方程式}
+計測した8電極のうち、前頭極（Fp1, Fp2）は眼電位混入の影響が大きいため状態ノードから除外し、
+T7, T8, Fz, Pz, O1, O2の6電極を状態変数とした。
+6ノードの状態ベクトルを
+\begin{equation}
+\vect{x}(t)=
+\begin{bmatrix}
+ x_{\mathrm{T7}}(t)&x_{\mathrm{T8}}(t)&x_{\mathrm{Fz}}(t)&x_{\mathrm{Pz}}(t)&x_{\mathrm{O1}}(t)&x_{\mathrm{O2}}(t)
+\end{bmatrix}^{\mathsf T}
+\end{equation}
+とする。各成分$x_j(t)$は、対応する電極における標準化ERPの潜在値を表す。
+
+本実装では、観測された標準化ERPを状態そのものに近い量として扱い、
+観測方程式を
+\begin{equation}
+\vect{y}(t)=\vect{x}(t)+\vect{\varepsilon}(t),
+\qquad
+\vect{\varepsilon}(t)\sim\mathcal{N}(\vect{0},\sigma_{\mathrm{obs}}^2\mat{I}_6)
+\end{equation}
+とした。すなわち、状態$\vect{x}(t)$に独立な観測ノイズが加わって$\vect{y}(t)$として計測されるとみなす。
+$\mathcal{N}(\vect{0},\sigma_{\mathrm{obs}}^2\mat{I}_6)$は、6成分が互いに独立で、
+平均0・分散$\sigma_{\mathrm{obs}}^2$の正規分布に従うことを意味する。
+$\mat{I}_6$は$6\times6$単位行列である。
+モデル化区間では条件平均ERP $z_{c,t,j}$を$\vect{y}(t)$の各成分として与え、
+状態方程式から得られる$\hat{\vect{x}}(t)$と比較した。
+
+\subsection{連続時間状態方程式}
+条件指標$q$を
+\begin{equation}
+q=0\quad\mathrm{for\ known},\qquad q=1\quad\mathrm{for\ pseudo}
+\end{equation}
+とする。$q=0$のとき既知語、$q=1$のとき疑似語条件に対応する。
+連続時間における状態の時間発展を
+\begin{equation}
+\frac{d\vect{x}_q(t)}{dt}
+=
+\left(\mat{A}+q\mat{B}\right)\vect{x}_q(t)
++
+\vect{c}_{\mathrm{char}}u_{\mathrm{char},q}(t)
++
+\left(\vect{c}_{\mathrm{lock}}+q\vect{d}_{\mathrm{lock}}\right)u_{\mathrm{lock},q}(t)
+\label{eq:state}
+\end{equation}
+と記述した。
+式\eqref{eq:state}は、6次元の電位ベクトル$\vect{x}_q(t)$が時間とともにどのように変化するかを表す常微分方程式である。
+左辺$\frac{\diff\vect{x}_q}{\diff t}$は各電極電位の変化速度（\si{\micro V/s}相当）を表す。
+
+右辺第1項$\left(\mat{A}+q\mat{B}\right)\vect{x}_q(t)$は、電極間の線形結合による自己発展項である。
+$\mat{A}\in\R^{6\times6}$は条件共通の変化率係数、$\mat{B}\in\R^{6\times6}$は疑似語条件（$q=1$）での追加係数である。
+$q=0$（既知語）では$\mat{A}$のみ、$q=1$（疑似語）では$\mat{A}+\mat{B}$が有効になる。
+行列要素$A_{ij}$および$B_{ij}$は、列$j$をsource、行$i$をtargetと解釈する。
+単位は\si{s^{-1}}であり、$A_{ij}$は「ノード$j$の現在値が1単位あるとき、ノード$i$の変化速度が毎秒$A_{ij}$だけ増える」ことを表す。
+例えば$A_{\mathrm{Fz},\mathrm{O1}}>0$なら、O1の電位上昇がFzの上昇速度を促す方向性を意味する。
+
+右辺第2項$\vect{c}_{\mathrm{char}}u_{\mathrm{char},q}(t)$は通常の文字提示イベントによる外部入力である。
+$\vect{c}_{\mathrm{char}}$は6次元ベクトルで、各成分が「その電極が文字提示をどれだけ受け取るか」の利得を表す。
+$u_{\mathrm{char},q}(t)$はスカラーで、文字提示の有無・強度を表す。
+
+右辺第3項$\left(\vect{c}_{\mathrm{lock}}+q\vect{d}_{\mathrm{lock}}\right)u_{\mathrm{lock},q}(t)$は意味確定文字提示による入力である。
+$\vect{c}_{\mathrm{lock}}$は既知語基準の意味確定入力利得、
+$\vect{d}_{\mathrm{lock}}$は疑似語での追加利得（条件差）である。
+したがって、既知語の意味確定入力利得は$\vect{c}_{\mathrm{lock}}$、
+疑似語では$\vect{c}_{\mathrm{lock}}+\vect{d}_{\mathrm{lock}}$となる。
+$u_{\mathrm{lock},q}(t)$は意味確定イベントのタイミングを与えるスカラー入力である。
+
+\subsection{イベント駆動入力}
+外部入力は、通常の文字提示（\texttt{char\_onset}）と意味確定文字提示（\texttt{meaning\_lock}）の2種類とした。
+\begin{equation}
+\vect{u}_q(t)=
+\begin{bmatrix}
+ u_{\mathrm{char},q}(t)\\
+ u_{\mathrm{lock},q}(t)
+\end{bmatrix}
+\end{equation}
+各イベントは、モデル時間軸上で「面積1」の矩形パルスとして配置した。
+パルスの面積を$\int u(t)\diff t=1$と定義することで、
+イベント1回あたりの総入力量を一定に保ち、推定される利得ベクトルの大きさを
+「1イベント当たりの効果」として直接解釈できる。
+イベント中心時刻を$t_e$、幅を$w$標本（$w\Delta t$秒）とすると、
+\begin{equation}
+ u_{\mathrm{char},q}(t)=
+ \begin{cases}
+  h & t_e-\dfrac{w\Delta t}{2}\le t<t_e+\dfrac{w\Delta t}{2},\\
+  0 & \text{otherwise},
+ \end{cases}
+ \qquad
+ h=\frac{1}{w\Delta t}
+\end{equation}
+と定義する（$u_{\mathrm{lock},q}$も同様）。
+$h$はパルス高さであり、幅$w\Delta t$との積が1になるよう設定する。
+幅1標本、$\Delta t=\SI{0.01}{s}$の場合は$h=100$となる。
+図\ref{fig:inputs}に、代表データセットにおける入力系列の例を示す。
+意味確定文字の表示時刻では、同一物理刺激を\texttt{char\_onset}と\texttt{meaning\_lock}の両方で二重計上しないよう、
+時刻0近傍の\texttt{char\_onset}を除外した。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{fig01_external_inputs.png}
+\caption{外部入力系列（参加者A；上：文字提示，下：意味確定）}
+\label{fig:inputs}
+\end{figure}
+
+\subsection{入力先の制約}
+通常文字入力$\vect{c}_{\mathrm{char}}$は、視覚刺激が後頭部で処理されるという仮説に基づき、
+非ゼロ成分をO1およびO2に限定した。
+意味確定入力$\vect{c}_{\mathrm{lock}}$と条件差$\vect{d}_{\mathrm{lock}}$についても、
+今回の主解析ではO1およびO2に限定した。
+すなわち、$\vect{c}_{\mathrm{char}}$, $\vect{c}_{\mathrm{lock}}$, $\vect{d}_{\mathrm{lock}}$の
+T7, T8, Fz, Pz成分はゼロに固定する。
+したがって、$\vect{d}_{\mathrm{lock}}$の頭皮図は入力先をデータから自動選択した結果ではなく、
+事前制約下で推定されたO1/O2の値を補間表示したものである。
+全電極入力モデルとの比較は今後の感度分析課題である。
+
+\subsection{初期状態}
+モデル開始時刻$t_0=\SI{-4.5}{s}$で
+\begin{equation}
+\vect{x}_{0}(t_0)=\vect{x}_{1}(t_0)=\vect{0}
+\end{equation}
+とした（添字0,1はそれぞれ既知語・疑似語条件$q=0,1$に対応する）。
+標準化後の電位を状態とするため、開始時点では両条件とも「平均的なゼロレベル」から出発する仮定である。
+初期状態を零に置いても、$t_0$以降に発生する通常文字入力$u_{\mathrm{char},q}(t)$により
+各条件の状態軌道は分岐し得る。
+文字提示履歴が条件間で異なるため、意味確定点$t=0$における両条件の状態$\vect{x}_q(0)$は一般に異なる。
+
+\subsection{厳密離散化}
+モデル時間軸を$k=0,1,\ldots,K$とし、$t_k=t_0+k\Delta t$と対応づける。
+$k$は離散時間インデックスであり、$k=0$が$t_0=\SI{-4.5}{s}$に対応する。
+1標本区間$[t_k,t_{k+1})$内で入力$\vect{u}_q(t)$を一定$\vect{u}_{q,k}$と仮定すると、
+式\eqref{eq:state}は離散時間状態方程式
+\begin{equation}
+\vect{x}_{q,k+1}=\mat{\Phi}_q\vect{x}_{q,k}+\mat{\Gamma}_q\vect{u}_{q,k}
+\label{eq:discrete}
+\end{equation}
+に厳密に変換できる。
+左辺は「次の時刻の状態」、右辺第1項は「現在状態の自己遷移」、
+右辺第2項は「その区間の入力効果」を表す。
+
+ここで有効な変化率行列を
+\begin{equation}
+\mat{M}_q=\mat{A}+q\mat{B}
+\end{equation}
+とおき、
+\begin{align}
+\mat{\Phi}_q&=\exp\left(\mat{M}_q\Delta t\right),\\
+\mat{\Gamma}_q&=\int_0^{\Delta t}\exp\left[\mat{M}_q(\Delta t-s)\right]\mat{C}_q\,ds
+\end{align}
+とする。
+$\exp(\cdot)$は行列指数関数であり、連続時間の自己発展を$\Delta t$秒進めた効果を$\mat{\Phi}_q$に集約する。
+$\mat{\Gamma}_q$は、区間内で一定の入力$\vect{u}_{q,k}$が状態に与える累積効果を表す。
+$\mat{C}_q\in\R^{6\times2}$は入力行列で、
+第1列が$\vect{c}_{\mathrm{char}}$、第2列が$\vect{c}_{\mathrm{lock}}+q\vect{d}_{\mathrm{lock}}$に対応する。
+
+$\mat{\Gamma}_q$の積分は、拡大行列
+\begin{equation}
+\mat{G}_q=
+\begin{bmatrix}
+\mat{M}_q&\mat{C}_q\\
+\mat{0}&\mat{0}
+\end{bmatrix}
+\end{equation}
+に対する行列指数関数
+\begin{equation}
+\exp(\mat{G}_q\Delta t)=
+\begin{bmatrix}
+\mat{\Phi}_q&\mat{\Gamma}_q\\
+\mat{0}&\mat{I}_2
+\end{bmatrix}
+\end{equation}
+の右上ブロックとして同時に計算した。
+この手法は、連続時間モデルを近似せずに離散化できる点が利点である。
+$t_0$から順に式\eqref{eq:discrete}を反復適用することで、
+各条件の状態軌道$\hat{\vect{x}}_{q,k}$を得る。
+
+\section{MAP推定}
+推定対象のパラメータを
+$\vect{\theta}=\{\mat{A},\mat{B},\vect{c}_{\mathrm{char}},\vect{c}_{\mathrm{lock}},\vect{d}_{\mathrm{lock}}\}$
+とする。
+条件$q$、時刻$k$、電極$j$における標準化ERP観測値を$z_{q,k,j}$、
+同一条件・時刻におけるモデル予測値を$\hat{x}_{q,k,j}(\vect{\theta})$とする。
+観測誤差を独立なガウス分布と仮定し、残差平方和を
+\begin{equation}
+\mathrm{SSE}(\vect{\theta})
+=
+\sum_{q\in\{0,1\}}\sum_{k=0}^{K}\sum_{j=1}^{6}
+\left[z_{q,k,j}-\hat{x}_{q,k,j}(\vect{\theta})\right]^2
+\end{equation}
+と定義した。
+$\mathrm{SSE}$は、全条件・全時刻・全電極について
+「観測値と予測値の差の二乗」を足し合わせた量であり、
+値が小さいほどモデルがデータに近いことを意味する。
+
+過剰適合を抑えるため、推定行列・ベクトルを0平均のガウス事前分布
+$\mathcal{N}(0,\sigma_A^2)$, $\mathcal{N}(0,\sigma_B^2)$,
+$\mathcal{N}(0,\sigma_C^2)$, $\mathcal{N}(0,\sigma_D^2)$に従うと置いた。
+ここで$\vect{A}=\vecop(\mat{A})$のように行列を列優先でベクトル化し、
+$\vect{C}$は$\vect{c}_{\mathrm{char}}$と$\vect{c}_{\mathrm{lock}}$を、
+$\vect{D}$は$\vect{d}_{\mathrm{lock}}$をまとめたベクトルとする。
+$\|\vect{v}\|_2^2=\sum_i v_i^2$はベクトルの二乗和（L2ノルムの二乗）である。
+
+MAP（最大事後確率）推定では、観測データのもとで事後確率
+$p(\vect{\theta}\mid\text{data})$を最大化する$\vect{\theta}$を求める。
+ガウス事前分布とガウス観測誤差を仮定すると、対数事後確率を最大化する問題は
+次の目的関数$\mathcal{L}(\vect{\theta})$の最小化と等価になる：
+\begin{equation}
+\mathcal{L}(\vect{\theta})
+=
+\frac{\mathrm{SSE}(\vect{\theta})}{2\sigma_{\mathrm{obs}}^2}
++
+\frac{1}{2}\left\|\frac{\vect{A}}{\sigma_A}\right\|_2^2
++
+\frac{1}{2}\left\|\frac{\vect{B}}{\sigma_B}\right\|_2^2
++
+\frac{1}{2}\left\|\frac{\vect{C}}{\sigma_C}\right\|_2^2
++
+\frac{1}{2}\left\|\frac{\vect{D}}{\sigma_D}\right\|_2^2
++
+P_{\mathrm{stable}}
+\end{equation}
+第1項はデータへの適合度を表し、値が大きいほど適合が悪い。
+第2--5項はL2正則化（ridge正則化）に相当し、
+パラメータが極端に大きくなる解を抑える。
+$P_{\mathrm{stable}}$は、離散化後の状態遷移行列$\mat{\Phi}_q$の固有値の絶対値が1を超える解に
+大きなペナルティを与える安定性制約である。
+不安定な解は長時間反復で振幅が発散し得るため、物理的に不自然な軌道を排除する。
+$\sigma_{\mathrm{obs}},\sigma_A,\sigma_B,\sigma_C,\sigma_D$はハイパーパラメータとして固定した。
+最適化にはL-BFGS-Bを用い、複数の初期値から得られた解のうち$\mathcal{L}(\vect{\theta})$が最小の解を採用した。
+
+\section{モデル空間と比較}
+モデル空間は、入力差、意味確定入力利得差、結合変調経路の組合せから構成した。
+結合変調経路には、視覚順方向、視覚フィードバック、頭頂から側頭、側頭から頭頂、前頭から側頭、側頭から前頭、
+ならびにこれらを組み合わせた意味処理経路を含めた。
+各経路について、$\mat{B}$のみ、$\vect{d}_{\mathrm{lock}}+\mat{B}$、
+条件別イベント時刻差$+\mat{B}$の変種を比較した。
+$\mat{B}$のみのモデルは結合変調のみを、
+$\vect{d}_{\mathrm{lock}}+\mat{B}$は意味確定入力差と結合変調の両方を、
+条件別イベント時刻差モデルは既知語と疑似語で入力時刻をずらす仮説をそれぞれ検証する。
+
+観測点数を$n=2\times(K+1)\times6$（2条件$\times$全時刻$\times$6電極）、
+自由パラメータ数を$p$とし、
+\begin{align}
+\mathrm{AIC}&=2p+n\log\left(\frac{\mathrm{SSE}}{n}\right),\\
+\mathrm{BIC}&=p\log n+n\log\left(\frac{\mathrm{SSE}}{n}\right)
+\end{align}
+を計算した\cite{Akaike1974,Schwarz1978}。
+$\mathrm{SSE}/n$は1観測点あたりの平均二乗誤差（分散の推定値）である。
+AICは$2p$、BICは$p\log n$という複雑さペナルティを課すため、
+同じ適合度でもパラメータが多いモデルほどBICは大きくなる。
+$n$が大きいほどBICのペナルティは強くなる。
+本研究のように候補モデル数が多い場合はBICを用いた。
+最小BICモデルを最良モデルとし、
+\begin{equation}
+\Delta\mathrm{BIC}_m=\mathrm{BIC}_m-\min_r\mathrm{BIC}_r
+\end{equation}
+を報告した。
+$\Delta\mathrm{BIC}_m$は「モデル$m$が最良モデルよりどれだけ劣るか」を表す。
+$\Delta\mathrm{BIC}>10$は「強い支持」、$6$--$10$は「中程度の支持」と解釈される\cite{Penny2004}。
+
+\section{結果}
+\subsection{群平均ERP}
+4名の群平均ERPを図\ref{fig:grouperp}に示す（帯は$\pm$1 SEM）。
+既知語（青）と疑似語（橙）は、意味確定点（時刻0）以前の逐次文字提示期間においても振幅パターンが異なっていた。
+とくにO1・O2では、意味確定後\SI{0}{ms}--\SI{200}{ms}に既知語の正方向成分が疑似語より大きくなる傾向がみられた。
+T7・T8では意味確定前の負方向成分の条件差も認められた。
+一方、Pzでは両条件の波形が大きく重なり、差は相対的に小さかった。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{fig02_group_erp.png}
+\caption{群平均ERP（$N=4$；青：既知語，橙：疑似語；時刻0＝意味確定）}
+\label{fig:grouperp}
+\end{figure}
+
+\subsection{条件差の頭皮分布}
+図\ref{fig:scalp}に、既知語--疑似語差の時間窓別頭皮分布と電極別z-scoreを示す。
+意味確定点前\SI{-200}{ms}--\SI{0}{ms}（パネルa）では、
+O1で$+0.52$、T8で$-0.77$と左右非対称な差がみられた。
+意味確定後\SI{0}{ms}--\SI{200}{ms}（パネルb）では、
+O2（$+1.06$）・O1（$+0.90$）で強い陽性差、Fz（$-0.30$）で陰性差が観察された。
+\SI{200}{ms}--\SI{400}{ms}（パネルc）ではFz（$-0.56$）の陰性とO2（$+0.83$）の陽性が残り、
+N400相当窓と重なる\cite{Kutas2011}。
+\SI{400}{ms}--\SI{600}{ms}（パネルd）ではFz（$-0.73$）・T8（$-0.81$）の陰性が拡大した。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{fig03_scalp_windows.png}
+\caption{既知語--疑似語ERP差の時間窓別分布（$N=4$；z-score）}
+\label{fig:scalp}
+\end{figure}
+
+\subsection{状態空間モデル：モデル比較}
+図\ref{fig:modelselection}に4名各データセットにおける候補モデル比較を示す。
+$\Delta\mathrm{BIC}$ヒートマップでは、
+\texttt{M5\_parietal\_to\_temporal\_D\_plus\_B}、
+\texttt{M9\_semantic\_pathway\_D\_plus\_B}、
+\texttt{M3\_visual\_feedforward\_D\_plus\_B}など
+結合変調と意味確定入力差を含むモデルが相対的に低い$\Delta\mathrm{BIC}$を示した。
+最良モデル頻度（パネルB）では、
+\texttt{M5}が2名、\texttt{M9}が1名、\texttt{M3}が1名であった。
+被験者間で最良モデルは完全には一致せず、群レベルでは単一モデルへの統一的支持は得られなかった。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{fig04_model_selection.png}
+\caption{候補モデル比較（4データセット；$\Delta\mathrm{BIC}$）}
+\label{fig:modelselection}
+\end{figure}
+
+\subsection{状態空間モデル：ERP適合度}
+図\ref{fig:absfit}に4名の学習データ適合度を示す。
+既知語条件では全員で$R^2>0$であったが、疑似語条件では全員で$R^2<0$であった。
+RMSEは疑似語の方が小さい被験者もあり、$R^2$とRMSEは必ずしも同方向に変化しなかった。
+観測--予測相関$r$は0.23--0.37の範囲であった。
+
+決定係数$R^2$は
+\begin{equation}
+R^2=1-\frac{\sum_{k,j}\left[z_{q,k,j}-\hat{x}_{q,k,j}\right]^2}{\sum_{k,j}\left[z_{q,k,j}-\bar{z}_q\right]^2}
+\end{equation}
+で定義する。ここで$\bar{z}_q$は条件$q$の観測値平均である。
+$R^2=1$なら完全予測、$R^2=0$なら平均値予測と同程度、$R^2<0$なら平均値予測より悪いことを意味する。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{fig05_absolute_fit.png}
+\caption{学習データ適合度（$R^2$，RMSE，$r$；4名）}
+\label{fig:absfit}
+\end{figure}
+
+交差検証では4名全員で平均$R^2$が負であり（図\ref{fig:cv_r2}；範囲：$-0.76$--$-0.42$）、
+サンプル外予測性能は確認されなかった。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{fig06_cross_validated_r2.png}
+\caption{交差検証$R^2$（4名）}
+\label{fig:cv_r2}
+\end{figure}
+
+\subsection{状態空間モデル：推定パラメータ（参加者A）}
+参加者Aの最良モデルにおける$\mat{A}$、$\mat{B}$、$\vect{C}$、$\vect{d}_{\mathrm{lock}}$を図\ref{fig:params}に示す。
+行列の行がtarget、列がsourceである。
+$\mat{B}$ではPz$\to$T7（$+2.59$）、Pz$\to$T8（$-3.09$）、T7$\to$Fz（$-1.93$）に主な変調がみられた。
+$\vect{C}$では入力はO1/O2に限定され、
+\texttt{char\_onset}はO1で負（$-1.22$）、
+\texttt{meaning\_lock}はO1で正（$+0.33$）、O2で負（$-0.35$）であった。
+$\vect{d}_{\mathrm{lock}}$はO1で$-0.48$、O2でほぼ0であり、
+疑似語条件で意味確定入力がO1で相対的に弱まる推定となった。
+$\mat{B}$は既知語基準からの差であり、疑似語の実効結合は$\mat{A}+\mat{B}$で評価する。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{fig07_model_parameters.png}
+\caption{推定パラメータ（参加者A；$\mat{A}$，$\mat{B}$，$\vect{C}$，$\vect{d}_{\mathrm{lock}}$）}
+\label{fig:params}
+\end{figure}
+
+\subsection{データ品質と頑健性}
+図\ref{fig:robustness}に試行品質管理と入力パルス幅感度を示す。
+試行QCでは、既知語・疑似語ともに受理試行が約45--48試行、
+アーチファクト棄却が約57--65試行であった。
+パルス幅感度解析では、入力パルス幅\SI{20}{ms}付近で
+平均$\Delta\mathrm{BIC}$が最大となったが、被験者間のばらつきは大きかった。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{fig08_robustness_qc.png}
+\caption{試行QCと入力パルス幅感度}
+\label{fig:robustness}
+\end{figure}
+
+\section{考察}
+群平均ERPおよび頭皮分布の記述的解析では、意味確定点前後で既知語と疑似語の空間パターンが異なっていた。
+意味確定直前には左右非対称な分布がみられ、意味確定後\SI{200}{ms}--\SI{400}{ms}には
+前頭陰性・後頭陽性を伴う分布が観察された。
+この時間帯は語彙・意味処理に関連するERP成分が報告される窓と一致し\cite{Kutas2011,Lau2008}、
+本課題においても辞書的意味の有無が頭皮電位分布に反映された可能性がある。
+ただし、本研究の被験者数は4名であり、頭皮分布は探索的記述にとどめる。
+
+候補モデル比較では、結合変調と意味確定入力差を含む上位モデル（M3，M5，M9など）が各被験者で相対的に支持された。
+ただし最良モデルは被験者ごとに異なり（M5が2名，M9とM3が各1名）、
+群全体として単一モデルに統一できるほどの一致はみられなかった。
+参加者Aの推定ではPz--側頭および視覚入力経路の変調が示唆され、
+群平均ERPの後頭・側頭条件差と方向的には整合的である。
+
+一方、絶対的なERP予測性能は低く、4名とも疑似語で学習$R^2<0$、交差検証$R^2<0$であった。
+したがって、BICで選ばれたモデルは候補集合内で相対的に妥当であるにすぎず、
+ERP生成過程を十分に再現したり被験者間で汎化したりするものではない。
+推定係数は神経解剖学的因果結合の証明ではなく、
+電極レベルの時系列モデルにおける探索的パラメータとして解釈する必要がある。
+
+さらに、$\vect{d}_{\mathrm{lock}}$をO1/O2に制限したため、後頭部に色が集中すること自体はモデル構造により生じる。したがって、O1優位またはO2優位の左右差は検討できるが、全電極の中から後頭部入力がデータ駆動的に選ばれたとは言えない。今後は、O1/O2限定、O1/O2/Pz、側頭部を含むモデル、全電極モデルを比較し、入力先制約の感度分析を行う必要がある。
+
+\section{限界}
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{被験者数}: 参加者は4名のみであり、群平均ERPおよび頭皮分布の一般化には限界がある。
+\item \textbf{電極ノード}: EEG電極は複数脳源の混合を記録するため、電極間係数を脳領域間の直接結合と同一視できない。
+\item \textbf{正式DCMとの差}: 神経集団モデル、lead field、変分Bayes、自由エネルギーを含まない。
+\item \textbf{予測性能}: 4名全員で交差検証$R^2$が負であり、推定係数の生理学的解釈には慎重さが必要である。
+\item \textbf{入力先制約}: 意味確定入力差をO1/O2に限定したため、入力局在は検証されていない。
+\item \textbf{平均ERP}: 条件平均への適合であり、単一試行変動を直接モデル化していない。
+\item \textbf{モデル集合依存性}: BIC最小モデルは被験者ごとに異なり、設定した候補集合内での相対的最良にとどまる。
+\item \textbf{意味確定点}: 実験者が設定した\texttt{lock\_step}と参加者の主観的意味確定時点が一致する保証はない。
+\item \textbf{記述的頭皮分布}: 頭皮図は6電極の補間であり、統計検定を伴わない。
+\end{enumerate}
+
+\section{今後の解析}
+第一に、全データセットを独立データとして解析し、モデル選択頻度、各係数の符号一致率、ブートストラップ信頼区間を群レベルで評価する。第二に、未使用試行に対する交差検証$R^2$を主要評価指標として追加する。第三に、モデル時間軸を\SI{100}{Hz}と\SI{200}{Hz}で比較し、結果のサンプリング周波数依存性を検討する。第四に、$\vect{c}_{\mathrm{lock}}$および$\vect{d}_{\mathrm{lock}}$の入力先候補を変更し、BICと予測性能の両方で比較する。第五に、ソース推定後の皮質領域をノードとする正式なEEG-DCMとの比較を行う。
+
+\section{結論}
+文字逐次提示課題に対し、4名の群平均ERPで意味確定点前後の条件差を記述し、
+4名各データセットにイベント駆動型の電極ベース状態空間モデルを適用した。
+ERP記述では、意味確定後\SI{200}{ms}--\SI{400}{ms}に前頭陰性・後頭陽性を伴う既知語--疑似語差が観察された。
+モデル比較では結合変調と意味確定入力差を含む上位モデルが各被験者で支持されたが、
+最良モデルは被験者間で一致しなかった。
+一方、学習・交差検証のいずれでもERP予測$R^2$は限定的であり、4名全員で交差検証$R^2$は負であった。
+したがって、本解析は既知語と疑似語の差を記述的ERPと探索的方向性モデルの両面から検討する枠組みとして有用であるが、
+推定経路の神経生理学的解釈には、被験者数の拡大、統計的検定、交差検証、入力先感度分析、およびソース空間解析が必要である。
+
+\section*{データおよびコードの利用可能性}
+実験プログラムはPsychoPyとLab Streaming Layerを用い、解析プログラムはNumPy、Pandas、SciPy、Matplotlibにより実装した。解析時には、\texttt{data}フォルダ内の各CSVを独立データセットとして扱った。図ファイルは\texttt{images}フォルダに配置し、本稿では\verb|\graphicspath{{images/}}|により参照した。
+
+\printbibliography[title={参考文献}]
+\end{document}
