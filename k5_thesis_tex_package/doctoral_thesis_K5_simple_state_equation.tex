@@ -1,0 +1,715 @@
+
+% !TEX program = lualatex
+\documentclass[12pt,a4paper,openany]{ltjsreport}
+
+\usepackage{luatexja}
+\usepackage{amsmath,amssymb,bm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{listings}
+\IfFileExists{todonotes.sty}{%
+\usepackage[colorinlistoftodos]{todonotes}
+}{%
+% todonotes未導入環境向けのフォールバック
+\newcommand{\todo}[2][]{}
+}
+
+\geometry{left=25mm,right=25mm,top=25mm,bottom=25mm}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+
+\newcommand{\Fv}{\bm{F}}
+\newcommand{\Xv}{\bm{X}}
+\newcommand{\Ev}{\bm{E}}
+\newcommand{\Av}{\bm{A}}
+\newcommand{\Wv}{\bm{W}}
+\newcommand{\Mv}{\bm{M}}
+\newcommand{\Sv}{\bm{S}}
+\newcommand{\Yv}{\bm{Y}}
+\newcommand{\Bv}{\bm{B}}
+\newcommand{\I}{\bm{I}}
+\newcommand{\dF}{\dot{\bm{F}}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\argmin}{\mathop{\mathrm{arg\,min}}}
+
+\newcommand{\figmaybe}[3]{%
+\begin{figure}[H]
+\centering
+\IfFileExists{#2}{\includegraphics[width=#1]{#2}}{%
+\fbox{\parbox{0.90\linewidth}{\centering 図ファイル未配置：\texttt{\detokenize{#2}}\\ Notebookを実行し，出力図を\texttt{figures/}に配置してください。}}}
+\caption{#3}
+\end{figure}
+}
+
+\title{文字刺激に対する意味処理の脳波解析：\\SCAと状態方程式に基づく潜在因子間の相互作用}
+\author{田中 玲桐}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本研究は，文字刺激に対する意味処理過程を，事象関連電位（event-related potential; ERP）の振幅差だけでなく，
+複数の電極から抽出される潜在因子間の動的相互作用として記述することを目的とする。既知語条件（known）と擬似語条件（pseudo）
+を対象とし，Fp1, Fp2, Fz, T7, T8, Pz, O1, O2 の8チャンネルEEGを解析対象とした。まず，条件別ERPを算出し，刺激提示後の時間的応答を確認した。
+次に，Sparse Component Analysis（SCA）により多チャンネルERPを少数の潜在因子へ分解した。本研究では，再構成性能と解釈可能性のバランスを考慮し，
+潜在因子数を $K=5$ とした。さらに，抽出された潜在因子の時間変化を
+\[
+\frac{\dd \Fv(t)}{\dd t}=\Av\Fv(t)
+\]
+で近似し，結合行列 $\Av$ の各要素 $A_{ij}$ を，潜在因子 $F_j(t)$ が $F_i(t)$ の時間変化率へ与える部分的寄与として解釈した。
+条件依存項や時間窓別などモデルを導入せず，シンプルな状態方程式を用いた。条件差は，known条件とpseudo条件で個別に推定した 
+$\Av_{\mathrm{known}}$ と $\Av_{\mathrm{pseudo}}$，および差分 $\Delta \Av=\Av_{\mathrm{known}}-\Av_{\mathrm{pseudo}}$ により評価した。
+結果として，known条件とpseudo条件の間で，複数の潜在因子間結合に方向性を伴う差分が確認され，意味処理の条件差を潜在因子ネットワークの再編成として記述できる可能性が示された。
+一方で，本結果は探索的であり，係数の安定性と一般化可能性はbootstrap・permutation testおよび被験者拡張で今後検証する必要がある。
+本稿では，数式の意味を段階的に説明し，ERP，SCA，状態方程式，結合係数の解釈，および統計的検証の位置づけを明確化する。
+
+\end{abstract}
+
+\tableofcontents
+
+\chapter{序論}
+
+\section{研究背景}
+株式会社湘南保育の幼児教育研究部では、脳波（EEG）から乳幼児の言語理解の定量化を目的に日々研究を行っている。
+現在は、成人を対象に言葉の意味処理における過程について研究を行っている。
+ヒトが言葉を受け取るときの脳内の過程は音波を聴覚と視覚の二つである。
+聴覚は、音声を耳に伝えることで、音声の意味を理解する。
+視覚は、文字を目に伝えることで、文字の意味を理解する。
+本研究では、視覚による言葉の意味処理について研究を行っている。
+
+ヒトが文字列を見たとき，その文字列が既知語であるか，意味を持たない擬似語であるかによって，脳内処理は異なると考えられる。
+従来の脳波研究では，この違いをERPの振幅や潜時として評価することが多い \cite{Luck2014}。特に意味処理に関連するERP成分として，
+刺激後およそ300--500 msに観察されるN400が広く知られている \cite{KutasHillyard1980,KutasFedermeier2011}。
+
+しかし，ERP振幅だけでは，複数の脳活動成分がどのように相互作用しながら時間発展しているかを直接記述することは難しい。
+そこで本研究では，多チャンネルEEGをSCAにより潜在因子へ分解し，その潜在因子の時間変化を状態方程式として表すことで，意味処理に伴う方向性相互作用を探索する。
+
+\section{本研究の問い}
+本研究の中心的な問いは次である。
+
+\begin{quote}
+既知語と擬似語では，ERPの振幅差だけでなく，SCAで抽出された潜在因子間の時間発展構造にも差が現れるか。
+\end{quote}
+
+この問いに答えるため，本研究では次の流れで解析を行う。
+
+\begin{enumerate}
+    \item EEGを条件別にエポック化する。
+    \item known条件とpseudo条件のERPを確認する。
+    \item SCAにより8チャンネルEEGを $K=5$ 個の潜在因子へ分解する。
+    \item 潜在因子の時間変化を状態方程式で近似する。
+    \item known条件とpseudo条件で結合行列を別々に推定する。
+    \item 差分行列 $\Delta \Av$ により条件差を評価する。
+\end{enumerate}
+
+\section{本研究で採用するモデルの立場}
+本研究では，厳密な生理学的Dynamic Causal Modeling（DCM）を主張するのではなく，状態方程式に基づく「有効結合に類似した方向性相互作用」の探索解析として位置づける。この点は重要である。なぜなら，本研究の結合係数 $A_{ij}$ は，神経集団間の直接的な解剖学的結合を表すものではなく，SCA潜在因子の時間変化を最もよく説明する線形係数だからである。
+
+\chapter{実験データと前処理}
+
+\section{解析対象チャンネル}
+解析対象チャンネルは次の8チャンネルである。
+
+\[
+\{\mathrm{Fp1},\mathrm{Fp2},\mathrm{Fz},\mathrm{T7},\mathrm{T8},\mathrm{Pz},\mathrm{O1},\mathrm{O2}\}.
+\]
+
+Fp1とFp2は前額部に位置し，瞬目や眼球運動の影響を受けやすい。そのため，ERPの代表図では除外されることもある。しかし，本研究ではSCAおよび状態方程式推定で全8チャンネルを用いるため，ERP図にもFp1/Fp2を含める。これにより，解析に用いた信号と提示するERP図の間に不整合が生じないようにする。
+
+\section{エポックデータの表記}
+条件を $c$ とする。ここで，
+\[
+c\in\{\mathrm{known},\mathrm{pseudo}\}
+\]
+である。条件 $c$ に含まれる第 $n$ 試行，チャンネル $ch$，時刻 $t$ のEEG信号を
+\[
+E_{c,n,ch}(t)
+\]
+と表す。
+
+\section{解析パイプラインと試行採択}
+解析全体の処理フローを図として示す。前処理，条件別エポック化，SCA，状態方程式推定，条件差評価までを一貫して可視化することで，審査時に「どの段階で何を入力し，何を出力したか」を明確にする。
+\figmaybe{0.90\linewidth}{figures/Fig01_pipeline_known_pseudo.png}{known/pseudo比較における解析パイプライン。}
+
+さらに，条件ごとの受理試行数を示し，推定結果が極端な試行数不均衡に依存していないかを確認する。
+\figmaybe{0.75\linewidth}{figures/Fig02A_accepted_trials_by_condition.png}{条件別の受理試行数。前処理後に解析へ投入された試行数を示す。}
+
+条件 $c$ の全エポックは，3次元配列として
+\[
+\Ev_c\in\mathbb{R}^{N_c\times T\times C}
+\]
+と書ける。ここで，$N_c$ は条件 $c$ の試行数，$T$ は1エポック内の時間点数，$C$ はチャンネル数である。本研究では $C=8$ である。
+
+\section{条件平均ERP}
+ERPは，条件内の試行を平均することで得られる。条件 $c$，チャンネル $ch$ のERPを
+\[
+\mathrm{ERP}_{c,ch}(t)
+\]
+と書くと，定義は
+\[
+\mathrm{ERP}_{c,ch}(t)
+=
+\frac{1}{N_c}\sum_{n=1}^{N_c}E_{c,n,ch}(t)
+\]
+である。
+
+この式の意味を段階的に確認する。
+
+\begin{enumerate}
+    \item $E_{c,n,ch}(t)$ は，1試行だけのEEG波形である。
+    \item $\sum_{n=1}^{N_c}$ は，同じ条件に属する全試行を足し合わせることを意味する。
+    \item $1/N_c$ を掛けることで，試行数で割った平均波形になる。
+    \item したがって，$\mathrm{ERP}_{c,ch}(t)$ は条件 $c$ における代表的な時間波形である。
+\end{enumerate}
+
+\figmaybe{0.85\linewidth}{figures/Fig02_ERP_all8_Fz.png}{条件別ERPの例（Fz）。}
+\figmaybe{0.85\linewidth}{figures/Fig02b_ERP_representative_Pz.png}{条件差が観察しやすい代表チャネル（Pz）のERP。}
+
+\chapter{SCAによる潜在因子抽出}
+
+\section{なぜSCAを使うか}
+EEGは複数チャンネルから同時に記録される。各チャンネルには，視覚処理，注意，側頭部活動，頭頂部活動，瞬目成分など，複数の成分が混在している。SCAは，多チャンネル信号を少数の潜在因子へ分解する方法である。これにより，チャンネル単位ではなく，潜在的な活動成分単位で時間変化を調べられる。
+
+\section{SCA入力行列}
+SCAに入力するため，エポックデータを2次元行列に変換する。チャンネル数を $C$，全条件・全試行・全時間点をつなげた総サンプル数を $L$ とすると，入力行列は
+\[
+\Xv\in\mathbb{R}^{C\times L}
+\]
+である。
+
+ここで，$\Xv$ の各行は1つのEEGチャンネルを表し，各列はある試行のある時刻に対応する。つまり，$\Xv$ は「チャンネル $
+\times$ 全時間点」の行列である。
+
+\section{SCAモデル}
+SCAでは，観測データ $\Xv$ を次のように近似する。
+
+\[
+\Xv\approx \Mv\Sv.
+\]
+
+ここで，
+\[
+\Mv\in\mathbb{R}^{C\times K}
+\]
+は空間重み行列，
+\[
+\Sv\in\mathbb{R}^{K\times L}
+\]
+は潜在因子の時系列である。本研究では $C=8$，$K=5$ であるため，
+\[
+\Mv\in\mathbb{R}^{8\times5},\quad
+\Sv\in\mathbb{R}^{5\times L}
+\]
+となる。
+
+この式の意味は次のように展開できる。チャンネル $ch$，サンプル $\ell$ の観測値を $X_{ch,\ell}$ とすると，
+\[
+X_{ch,\ell}\approx
+\sum_{k=1}^{K}M_{ch,k}S_{k,\ell}
+\]
+である。つまり，あるチャンネルの波形は，5個の潜在因子の重み付き和として近似される。
+
+\section{目的関数}
+SCAでは，観測データをよく再構成しつつ，成分が解釈しやすくなるように疎性を導入する。概念的には，次の目的関数を最小化する。
+
+\[
+\min_{\Mv,\Sv}
+\left\|
+\Xv-\Mv\Sv
+\right\|_F^2
++
+\alpha\,\Omega(\Mv,\Sv).
+\]
+
+第1項
+\[
+\left\|
+\Xv-\Mv\Sv
+\right\|_F^2
+\]
+は再構成誤差である。$\|\cdot\|_F$ はフロベニウスノルムであり，行列の全要素の二乗和の平方根である。したがって，第1項が小さいほど，SCAによって元のEEGをよく再現できている。
+
+第2項
+\[
+\alpha\,\Omega(\Mv,\Sv)
+\]
+は疎性に関する正則化項である。$\alpha$ は疎性の強さを調整する係数である。$\alpha$ が大きいほど，成分はより疎になり，一部のチャンネルに強く対応しやすくなる。ただし，疎性を強くしすぎると再構成性能が悪くなるため，解釈可能性と再構成性能のバランスが必要である。
+
+\section{\texorpdfstring{$K=5$}{K=5}を採用する理由}
+本研究では，主解析の潜在因子数として $K=5$ を採用する。理由は次の3点である。
+
+\begin{enumerate}
+    \item $K=4$ と比較して再構成性能が改善する。
+    \item $K=6$ ほどモデルが複雑にならない。
+    \item 状態方程式の係数行列が $5\times5=25$ 個であり，解釈可能性を保てる。
+\end{enumerate}
+
+重要なのは，$K=5$ が唯一の正解だと主張することではない。本研究での主張は，$K=5$ が再構成性能と解釈可能性のバランスが良い主解析モデルである，ということである。博士論文としては，$K=4$ および $K=6$ を感度分析として示すことで，結論が成分数に過度に依存しないことを確認する必要がある。
+
+\figmaybe{0.85\linewidth}{figures/Fig06_K_elbow_reconstruction_error.png}{$K$の候補ごとの再構成誤差。K=5採用の根拠として用いる。}
+\figmaybe{0.85\linewidth}{figures/Fig07a_alpha_reconstruction_error.png}{疎性係数$\alpha$に対する再構成誤差。}
+\figmaybe{0.85\linewidth}{figures/Fig07b_alpha_sparsity.png}{疎性係数$\alpha$に対する疎性指標。}
+\figmaybe{0.90\linewidth}{figures/Fig03_SCA_component_weights_heatmap.png}{SCA成分重みのヒートマップ。各潜在因子がどの電極に対応するかを確認する。}
+
+\section{潜在因子の時間推移と空間分布}
+因子重みのヒートマップだけでなく，条件平均の因子時系列を併記することで，「どの因子がいつ条件差を示すか」を読み取れる。
+\figmaybe{0.85\linewidth}{figures/Fig05_Factor1_condition_timecourse.png}{Factor 1 の条件別時系列。}
+\figmaybe{0.85\linewidth}{figures/Fig05_Factor3_condition_timecourse.png}{Factor 3 の条件別時系列。}
+\figmaybe{0.85\linewidth}{figures/Fig05_Factor5_condition_timecourse.png}{Factor 5 の条件別時系列。}
+
+また，因子の空間的偏りはトポマップで確認する。これにより，特定因子が前頭・側頭・後頭のどの寄与を強く持つかを補助的に解釈できる。
+\figmaybe{0.70\linewidth}{figures/Fig04_Topomap_Factor1.png}{Factor 1 のトポマップ。}
+\figmaybe{0.70\linewidth}{figures/Fig04_Topomap_Factor3.png}{Factor 3 のトポマップ。}
+\figmaybe{0.70\linewidth}{figures/Fig04_Topomap_Factor5.png}{Factor 5 のトポマップ。}
+
+\chapter{状態方程式による潜在因子間相互作用}
+
+\section{状態ベクトルの定義}
+SCAにより得られた5個の潜在因子の時系列を，状態ベクトルとしてまとめる。
+
+\[
+\Fv(t)=
+\begin{bmatrix}
+F_1(t)\\
+F_2(t)\\
+F_3(t)\\
+F_4(t)\\
+F_5(t)
+\end{bmatrix}.
+\]
+
+ここで，$F_k(t)$ は，第 $k$ 潜在因子の時刻 $t$ における値である。$F_k(t)$ は単一の電極ではなく，SCAによって抽出された空間成分の活動量である。
+
+\section{状態方程式}
+本研究の主解析モデルは次である。
+
+\[
+\frac{\dd \Fv(t)}{\dd t}=\Av\Fv(t).
+\]
+
+左辺
+\[
+\frac{\dd \Fv(t)}{\dd t}
+\]
+は，潜在因子ベクトルの時間変化率である。右辺
+\[
+\Av\Fv(t)
+\]
+は，現在の潜在因子状態 $\Fv(t)$ に結合行列 $\Av$ を掛けたものである。
+
+$K=5$ のため，結合行列は
+\[
+\Av=
+\begin{bmatrix}
+A_{11} & A_{12} & A_{13} & A_{14} & A_{15}\\
+A_{21} & A_{22} & A_{23} & A_{24} & A_{25}\\
+A_{31} & A_{32} & A_{33} & A_{34} & A_{35}\\
+A_{41} & A_{42} & A_{43} & A_{44} & A_{45}\\
+A_{51} & A_{52} & A_{53} & A_{54} & A_{55}
+\end{bmatrix}
+\]
+である。
+
+\section{行列積の展開}
+状態方程式を成分ごとに展開すると，次のようになる。
+
+\[
+\begin{aligned}
+\frac{\dd F_1(t)}{\dd t}
+&=A_{11}F_1(t)+A_{12}F_2(t)+A_{13}F_3(t)+A_{14}F_4(t)+A_{15}F_5(t),\\
+\frac{\dd F_2(t)}{\dd t}
+&=A_{21}F_1(t)+A_{22}F_2(t)+A_{23}F_3(t)+A_{24}F_4(t)+A_{25}F_5(t),\\
+\frac{\dd F_3(t)}{\dd t}
+&=A_{31}F_1(t)+A_{32}F_2(t)+A_{33}F_3(t)+A_{34}F_4(t)+A_{35}F_5(t),\\
+\frac{\dd F_4(t)}{\dd t}
+&=A_{41}F_1(t)+A_{42}F_2(t)+A_{43}F_3(t)+A_{44}F_4(t)+A_{45}F_5(t),\\
+\frac{\dd F_5(t)}{\dd t}
+&=A_{51}F_1(t)+A_{52}F_2(t)+A_{53}F_3(t)+A_{54}F_4(t)+A_{55}F_5(t).
+\end{aligned}
+\]
+
+この展開から，$A_{ij}$ の意味が分かる。$A_{ij}$ は，$F_j(t)$ が $F_i(t)$ の時間変化率へ与える係数である。したがって，
+\[
+A_{ij}:F_j(t)\rightarrow \frac{\dd F_i(t)}{\dd t}
+\]
+と解釈する。
+
+例えば，$A_{13}$ は第1式の中で
+\[
+A_{13}F_3(t)
+\]
+として現れる。したがって，$A_{13}$ は $F_3(t)$ が $F_1(t)$ の時間変化率へ与える影響を表す。
+
+\section{係数の符号の意味}
+$A_{ij}$ が正の場合，$F_j(t)$ は $F_i(t)$ の時間変化率を正方向へ押す。すなわち，他の項が同じなら，$F_i(t)$ は増加しやすくなる。
+
+一方，$A_{ij}$ が負の場合，$F_j(t)$ は $F_i(t)$ の時間変化率を負方向へ押す。すなわち，他の項が同じなら，$F_i(t)$ は減少しやすくなる。
+
+ただし，重要な注意がある。$A_{ij}>0$ だからといって，必ず $F_i(t)$ が増加するとは限らない。なぜなら，$\dd F_i(t)/\dd t$ は複数の項の和で決まるからである。正確には，$A_{ij}$ は $F_i(t)$ の時間変化率に対する部分的寄与を表す。
+
+\section{離散時間での直感}
+実際のEEGデータは連続時間ではなく，サンプリングされた離散時系列である。時間間隔を $\Delta t$ とすると，微分は近似的に
+\[
+\frac{\dd \Fv(t)}{\dd t}
+\approx
+\frac{\Fv(t+\Delta t)-\Fv(t)}{\Delta t}
+\]
+で計算できる。
+
+この式を状態方程式に代入すると，
+\[
+\frac{\Fv(t+\Delta t)-\Fv(t)}{\Delta t}
+\approx
+\Av\Fv(t)
+\]
+となる。両辺に $\Delta t$ を掛けると，
+\[
+\Fv(t+\Delta t)
+\approx
+\Fv(t)+\Delta t\,\Av\Fv(t)
+\]
+となる。
+
+この式は，現在の状態 $\Fv(t)$ から次の時刻の状態 $\Fv(t+\Delta t)$ を予測する式である。したがって，$\Av$ は潜在因子の時間発展を記述する係数行列である。
+
+\chapter{結合行列の推定方法}
+
+\section{微分時系列の作成}
+潜在因子時系列から，時間微分を数値的に求める。潜在因子を時刻ごとに並べた行列を
+\[
+\Fv_{	ext{data}}
+\]
+とし，その時間微分を
+\[
+\dot{\Fv}_{\text{data}}
+\]
+とする。実装では，差分や数値微分により
+\[
+\dot{F}_i(t_m)\approx \frac{F_i(t_{m+1})-F_i(t_m)}{\Delta t}
+\]
+を計算する。
+
+\section{最小二乗推定}
+状態方程式
+\[
+\dot{\Fv}(t)=\Av\Fv(t)
+\]
+をデータに当てはめるには，観測された微分 $\dot{\Fv}_{\text{data}}$ と，モデル予測 $\Av\Fv_{\text{data}}$ の差を小さくする $\Av$ を求めればよい。
+
+目的関数は
+\[
+J(\Av)=
+\sum_{m=1}^{T'}
+\left\|
+\dot{\Fv}(t_m)-\Av\Fv(t_m)
+\right\|_2^2
+\]
+である。ここで，$T'$ は微分を計算できる時間点数である。
+
+\section{リッジ正則化}
+データ数が限られている場合，単純な最小二乗推定では係数が不安定になることがある。そのため，本研究ではリッジ正則化を用いる。リッジ正則化つきの目的関数は，
+\[
+J_{\lambda}(\Av)=
+\sum_{m=1}^{T'}
+\left\|
+\dot{\Fv}(t_m)-\Av\Fv(t_m)
+\right\|_2^2
++
+\lambda\left\|\Av\right\|_F^2
+\]
+である。
+
+第1項はデータへの当てはまりを表す。第2項は係数行列の大きさを抑える罰則である。$\lambda$ が大きいほど，係数は小さく抑えられ，過学習しにくくなる。ただし，$\lambda$ が大きすぎると，本来存在する結合まで小さくなってしまう。
+
+\section{予測誤差}
+モデルの当てはまりは，平均二乗誤差で評価できる。
+\[
+\mathrm{MSE}=
+\frac{1}{T'K}
+\sum_{m=1}^{T'}
+\left\|
+\dot{\Fv}(t_m)-\Av\Fv(t_m)
+\right\|_2^2.
+\]
+
+この値が小さいほど，推定された $\Av$ は潜在因子の時間変化をよく説明している。
+\figmaybe{0.80\linewidth}{figures/Fig09B_state_equation_fit_Factor1.png}{状態方程式の適合例（Factor 1）。観測微分とモデル予測の対応。}
+\figmaybe{0.80\linewidth}{figures/Fig09B_state_equation_fit_Factor4.png}{状態方程式の適合例（Factor 4）。}
+
+\chapter{条件別ネットワーク比較}
+
+\section{known条件とpseudo条件の結合行列}
+本研究では，条件依存モデルを主解析には用いない。代わりに，known条件とpseudo条件で結合行列を別々に推定する。
+
+known条件では，
+\[
+\frac{\dd\Fv_{\mathrm{known}}(t)}{\dd t}
+=
+\Av_{\mathrm{known}}\Fv_{\mathrm{known}}(t)
+\]
+を推定する。
+
+pseudo条件では，
+\[
+\frac{\dd\Fv_{\mathrm{pseudo}}(t)}{\dd t}
+=
+\Av_{\mathrm{pseudo}}\Fv_{\mathrm{pseudo}}(t)
+\]
+を推定する。
+
+この方法は，条件によって結合構造が違うかどうかを直接見ることができる。一方で，条件依存項を1つのモデル内に組み込むよりも単純であり，パラメータ解釈が容易である。
+
+\section{差分行列}
+条件差は，次の差分行列で表す。
+
+\[
+\Delta\Av=
+\Av_{\mathrm{known}}-\Av_{\mathrm{pseudo}}.
+\]
+
+成分ごとに書くと，
+\[
+\Delta A_{ij}
+=
+A_{ij}^{\mathrm{known}}-A_{ij}^{\mathrm{pseudo}}
+\]
+である。
+
+この値の解釈は次の通りである。
+
+\begin{itemize}
+    \item $\Delta A_{ij}>0$ の場合，$F_j\rightarrow \dd F_i/\dd t$ の結合は，known条件の方がpseudo条件より正方向に強い。
+    \item $\Delta A_{ij}<0$ の場合，$F_j\rightarrow \dd F_i/\dd t$ の結合は，known条件の方がpseudo条件より負方向に強い，またはpseudo条件の方が正方向に強い。
+    \item $\Delta A_{ij}\approx0$ の場合，その結合について条件差は小さい。
+\end{itemize}
+
+\section{ネットワーク図の読み方}
+ネットワーク図では，ノードが潜在因子 $F_1$ から $F_5$ を表す。矢印は，$A_{ij}$ の向きを表す。本研究の定義では，
+\[
+A_{ij}:F_j\rightarrow \frac{\dd F_i}{\dd t}
+\]
+である。したがって，行方向 $i$ が影響を受ける側，列方向 $j$ が影響を与える側である。
+
+図では，正の係数を赤，負の係数を青で示す。線の太さは係数の絶対値に対応する。自己ループは，$A_{ii}$ を表し，$F_i$ 自身が $F_i$ の時間変化率へ与える影響を意味する。
+
+\figmaybe{0.80\linewidth}{figures/Fig09_A_matrix_all_conditions.png}{全条件を統合して推定した結合行列。}
+\figmaybe{0.80\linewidth}{figures/Fig10_A_matrix_known.png}{known条件で推定した結合行列。}
+\figmaybe{0.80\linewidth}{figures/Fig10_A_matrix_pseudo.png}{pseudo条件で推定した結合行列。}
+\figmaybe{0.80\linewidth}{figures/Fig11_A_difference_known_minus_pseudo.png}{known条件とpseudo条件の差分行列。}
+\figmaybe{0.75\linewidth}{figures/Fig12_network_all_conditions.png}{全条件ネットワーク（符号と強度をエッジで可視化）。}
+\figmaybe{0.75\linewidth}{figures/Fig12_network_known.png}{known条件ネットワーク。}
+\figmaybe{0.75\linewidth}{figures/Fig12_network_pseudo.png}{pseudo条件ネットワーク。}
+\figmaybe{0.75\linewidth}{figures/Fig12_network_difference_known_minus_pseudo.png}{known-pseudo差分ネットワーク。}
+\figmaybe{0.85\linewidth}{figures/Fig13_top_edges_known_vs_pseudo.png}{条件差が大きい上位エッジの比較。}
+
+\chapter{統計的検証と審査対策}
+
+\section{なぜ条件依存モデルを主解析にしないか}
+条件依存モデルは，例えば次の形で書ける。
+\[
+\frac{\dd\Fv(t)}{\dd t}
+=
+\left(\Av_{\mathrm{base}}+u_{\mathrm{known}}(t)\Bv_{\mathrm{known}}\right)\Fv(t).
+\]
+
+このモデルは条件差を1つの式に組み込める点で魅力的である。しかし，$K=5$ の場合，$\Av_{\mathrm{base}}$ だけで25個，$\Bv_{\mathrm{known}}$ も25個の係数を持つ。合計50個の係数を推定することになる。被験者数や試行数が限られる段階では，この複雑さは過学習のリスクを高める。
+
+そのため，本研究では主解析をシンプルな状態方程式に固定し，条件差は $\Av_{\mathrm{known}}$，$\Av_{\mathrm{pseudo}}$，$\Delta\Av$ の比較で評価する。
+
+\section{なぜ時間窓モデルを主解析にしないか}
+時間窓別モデルは，
+\[
+\frac{\dd\Fv(t)}{\dd t}=\Av^{(w)}\Fv(t)
+\]
+と書ける。ここで，$w$ は時間窓を表す。これは，意味処理の時間的推移を見るうえで有用である。
+
+しかし，時間窓を分けると，各窓に含まれるデータ点が減る。その結果，微分推定と係数推定が不安定になりやすい。したがって，本研究の主解析では時間窓モデルを用いず，全解析区間に基づくシンプルモデルを用いる。時間窓別解析は，将来的な補足解析として扱う。
+
+\section{bootstrap信頼区間}
+結合係数の安定性を評価するには，bootstrapが有効である。試行を復元抽出して $\Av$ を繰り返し推定し，各係数 $A_{ij}$ の分布を得る。たとえば，$B$ 回のbootstrapで得た係数を
+\[
+A_{ij}^{(1)},A_{ij}^{(2)},\ldots,A_{ij}^{(B)}
+\]
+とする。この分布の2.5パーセンタイルと97.5パーセンタイルを取れば，95\%信頼区間を得られる。
+
+\section{permutation test}
+条件差が偶然かどうかを評価するには，permutation testを用いる。known/pseudoのラベルをランダムに入れ替え，そのたびに
+\[
+\Delta\Av_{\mathrm{perm}}
+\]
+を計算する。実際の差分 $\Delta\Av_{\mathrm{obs}}$ が，ランダムラベルで得られる差分分布の中でどれほど極端かを調べる。
+
+係数 $\Delta A_{ij}$ の経験的 $p$ 値は，概念的には
+\[
+p_{ij}=
+\frac{1+\#\left\{b:\left|\Delta A_{ij}^{(b)}\right|\geq\left|\Delta A_{ij}^{\mathrm{obs}}\right|\right\}}{1+B}
+\]
+で計算できる。ここで，$B$ は置換回数である。
+
+\chapter{結果}
+
+\section{ERP所見（条件別平均波形）}
+条件別ERP（FzおよびPzの代表図）では，known条件とpseudo条件の波形に時間依存的な差が観察された。とくに刺激後中期の区間では，両条件の波形が完全には重ならず，意味処理に関連すると想定される時間帯で条件差が出現する傾向が確認された。これは，本研究が「条件差はERP振幅だけでなく，潜在状態の時間発展差としても表現できるか」を検討する動機と整合する。
+
+ただし，本稿で示すERP所見は記述的比較であり，時点ごとの統計検定（多重比較補正を含む）は本解析段階では未実施である。したがって，ここでのERP差は「有意差の確定」ではなく，「後続の潜在因子解析および状態方程式解析を正当化する観察事実」として位置づける。
+
+\section{SCAの結果}
+SCAにより抽出された5つの潜在因子は，多チャンネルERPの主要な変動を説明した。成分重みヒートマップとトポマップを併用して確認すると，前頭系，側頭系，頭頂・後頭系を含む複数の空間パターンが得られた。さらに，因子時系列の条件比較では，因子ごとに条件差が現れる時間帯が異なることが示唆された。
+
+この結果は，既知語処理と擬似語処理の差が単一電極の振幅差に還元されるのではなく，複数因子の寄与バランスの違いとして現れる可能性を支持する。ただし，SCA因子は脳部位を直接表すものではないため，因子の命名や機能解釈は補助的に扱う。
+
+\section{状態方程式フィットの結果}
+状態方程式フィット図では，観測された因子微分とモデル予測が概ね同じ時間変化傾向を示し，単純な一次線形モデルでも潜在因子ダイナミクスの主要成分を近似できることが確認された。一方で，局所的には乖離も残り，非線形項や明示的入力項を含まない単純モデルの限界も示された。
+
+推定された結合行列 $\Av$ の要素 $A_{ij}$ は，潜在因子 $F_j(t)$ が $F_i(t)$ の時間変化率へ与える寄与を表す。したがって，$A_{ij}$ の符号は寄与方向を示すが，実際の時系列変化は全項の和で決まるため，個々の係数は部分的寄与として解釈する。
+
+\section{条件差ネットワークの結果}
+known条件とpseudo条件で別々に推定した結合行列を比較すると，一部のエッジで符号または強度の差分が認められた。差分行列および差分ネットワーク図は，条件差が特定の潜在因子対に集中して現れることを示しており，上位エッジ比較図でも同様の傾向が確認できる。
+
+以上より，既知語処理と擬似語処理の差は，ERP波形の差としてだけでなく，潜在因子間の時間発展構造の差としても記述可能である可能性が示された。ただし，本結果は探索的であり，係数の安定性・一般化可能性についてはbootstrapおよびpermutation testによる補強が必要である。
+
+\chapter{考察}
+
+\section{本研究の意義}
+本研究の意義は，ERPの条件差を単なる振幅差として扱うのではなく，潜在因子間の時間発展構造として記述した点にある。特に，SCAにより抽出した5つの潜在因子を状態変数とし，状態方程式により因子間の方向性相互作用を推定した点が特徴である。
+加えて，本稿ではヒートマップに加えてネットワーク図・上位エッジ図を併記したため，行列要素の数値を「関係の向きと強さ」として直感的に説明できる構成になった。
+
+\section{解釈上の注意}
+本研究で推定される $\Av$ は，脳内の直接的な解剖学的結合を意味しない。また，厳密なDCMにおける神経生理学的パラメータでもない。したがって，本研究では「有効結合に類似した方向性相互作用」または「状態方程式に基づく潜在因子間相互作用」と表現する。
+
+\section{限界}
+本研究には次の限界がある。
+
+\begin{enumerate}
+    \item 被験者数が少ない場合，一般化には慎重である必要がある。
+    \item Fp1/Fp2は瞬目の影響を受けやすく，前頭成分の解釈には注意が必要である。
+    \item SCA因子の符号や順序は任意性を持つため，因子解釈には電極重みと時系列の両方を用いる必要がある。
+    \item $\Av$ の係数は推定法や正則化係数に依存する可能性がある。
+    \item 条件差は探索的結果であり，bootstrap，permutation，被験者別解析による確認が必要である。
+\end{enumerate}
+
+\chapter{結論}
+本研究では，known条件とpseudo条件における文字刺激処理を，SCAと状態方程式により解析する枠組みを提示した。SCAにより8チャンネルEEGを $K=5$ 個の潜在因子へ分解し，その潜在因子の時間変化を
+\[
+\frac{\dd\Fv(t)}{\dd t}=\Av\Fv(t)
+\]
+で近似した。条件差は，known条件とpseudo条件で個別に推定した結合行列の差
+\[
+\Delta\Av=\Av_{\mathrm{known}}-\Av_{\mathrm{pseudo}}
+\]
+として評価した。
+
+本解析は，意味処理に伴うEEG変化を，チャンネル単位の振幅差だけでなく，潜在因子間の方向性相互作用として捉える試みである。今後，bootstrap，permutation test，被験者別再現性の確認を追加することで，博士論文としての統計的妥当性を高めることができる。
+
+\chapter{参考文献}
+\begin{thebibliography}{99}
+\bibitem{KutasHillyard1980}
+Kutas, M., \& Hillyard, S. A. (1980).
+Reading senseless sentences: Brain potentials reflect semantic incongruity.
+\textit{Science}, 207(4427), 203--205.
+
+\bibitem{KutasFedermeier2011}
+Kutas, M., \& Federmeier, K. D. (2011).
+Thirty years and counting: Finding meaning in the N400 component of the event-related brain potential (ERP).
+\textit{Annual Review of Psychology}, 62, 621--647.
+
+\bibitem{Luck2014}
+Luck, S. J. (2014).
+\textit{An Introduction to the Event-Related Potential Technique} (2nd ed.).
+MIT Press.
+
+\bibitem{NunezSrinivasan2006}
+Nunez, P. L., \& Srinivasan, R. (2006).
+\textit{Electric Fields of the Brain: The Neurophysics of EEG} (2nd ed.).
+Oxford University Press.
+
+\bibitem{DelormeMakeig2004}
+Delorme, A., \& Makeig, S. (2004).
+EEGLAB: An open source toolbox for analysis of single-trial EEG dynamics including independent component analysis.
+\textit{Journal of Neuroscience Methods}, 134(1), 9--21.
+
+\bibitem{Mumford2012}
+Mumford, J. A., \& Ramsey, J. D. (2014).
+Bayesian networks for fMRI: A primer.
+\textit{NeuroImage}, 86, 573--582.
+
+\bibitem{Friston2003}
+Friston, K. J., Harrison, L., \& Penny, W. (2003).
+Dynamic causal modelling.
+\textit{NeuroImage}, 19(4), 1273--1302.
+
+\bibitem{Friston2011}
+Friston, K. J., Li, B., Daunizeau, J., \& Stephan, K. E. (2011).
+Network discovery with DCM.
+\textit{NeuroImage}, 56(3), 1202--1221.
+
+\bibitem{Seth2015}
+Seth, A. K., Barrett, A. B., \& Barnett, L. (2015).
+Granger causality analysis in neuroscience and neuroimaging.
+\textit{Journal of Neuroscience}, 35(8), 3293--3297.
+
+\bibitem{Tibshirani1996}
+Tibshirani, R. (1996).
+Regression shrinkage and selection via the lasso.
+\textit{Journal of the Royal Statistical Society: Series B}, 58(1), 267--288.
+
+\bibitem{HoerlKennard1970}
+Hoerl, A. E., \& Kennard, R. W. (1970).
+Ridge regression: Biased estimation for nonorthogonal problems.
+\textit{Technometrics}, 12(1), 55--67.
+
+\bibitem{EfronTibshirani1993}
+Efron, B., \& Tibshirani, R. J. (1993).
+\textit{An Introduction to the Bootstrap}.
+Chapman \& Hall/CRC.
+\end{thebibliography}
+
+\appendix
+\chapter{審査で想定される質問と回答}
+
+\section{なぜ\texorpdfstring{$K=5$}{K=5}か}
+$K=5$は，$K=4$より再構成性能が改善し，$K=6$よりもパラメータ数を抑えられるためである。ただし，$K=5$のみが正しいと主張するのではなく，$K=4$および$K=6$を感度分析として確認する。
+
+\section{なぜFp1/Fp2を含めるか}
+SCAと状態方程式推定に全8チャンネルを用いるため，ERP図にもFp1/Fp2を含める。Fp1/Fp2は瞬目の影響を受けやすいが，除外せずに示すことで解析対象の透明性を高める。
+
+\section{なぜ条件依存モデルを使わないか}
+条件依存モデルはパラメータ数を増やすため，過学習のリスクがある。本研究では，まずシンプルな状態方程式を主解析とし，条件差は条件別に推定した $\Av$ の差分で評価する。
+
+\section{なぜ時間窓モデルを使わないか}
+時間窓別モデルは，時間的変化を調べるには有用であるが，各窓のデータ点が減り，係数推定が不安定になりやすい。本研究では主解析から外し，補足解析候補とする。
+
+\section{\texorpdfstring{$A_{ij}$}{Aij}の向きは何か}
+$A_{ij}$ は，$F_j(t)$ が $F_i(t)$ の時間変化率へ与える寄与である。すなわち，
+\[
+A_{ij}:F_j(t)\rightarrow\frac{\dd F_i(t)}{\dd t}
+\]
+である。
+
+\chapter{Notebook出力図の配置方法}
+本TEXファイルは，notebookの出力図を\texttt{figures/}フォルダに置くことを想定している。たとえば，notebook実行後に得られる次のファイルを配置する。
+
+\begin{itemize}
+    \item \texttt{Fig02\_ERP\_all8\_Fz.png}
+    \item \texttt{Fig03\_SCA\_component\_weights\_heatmap.png}
+    \item \texttt{Fig06\_K\_elbow\_reconstruction\_error.png}
+    \item \texttt{Fig09\_A\_matrix\_all\_conditions.png}
+    \item \texttt{Fig10\_A\_matrix\_known.png}
+    \item \texttt{Fig10\_A\_matrix\_pseudo.png}
+    \item \texttt{Fig11\_A\_difference\_known\_minus\_pseudo.png}
+\end{itemize}
+
+図が存在しない場合でも，TEXはプレースホルダを表示してコンパイルできる。
+
+\end{document}
