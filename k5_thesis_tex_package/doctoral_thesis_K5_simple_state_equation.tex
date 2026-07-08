@@ -25,6 +25,13 @@
 
 \geometry{left=25mm,right=25mm,top=25mm,bottom=25mm}
 \hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\DeclareCaptionFormat{thesiscenter}{\centering#1#2#3\par}
+\captionsetup[figure]{
+  format=thesiscenter,
+  justification=centering,
+  singlelinecheck=false,
+  margin=0pt
+}
 \setcounter{tocdepth}{2}
 \setcounter{secnumdepth}{3}
 
@@ -47,7 +54,7 @@
 \centering
 \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{%
 \fbox{\parbox{0.90\linewidth}{\centering 図ファイル未配置：\texttt{\detokenize{#2}}\\ Notebookを実行し，出力図を\texttt{figures/}に配置してください。}}}
-\caption{#3}
+\caption{\centering #3}
 \end{figure}
 }
 
@@ -71,7 +78,7 @@
 条件依存項や時間窓別などモデルを導入せず，シンプルな状態方程式を用いた。条件差は，known条件とpseudo条件で個別に推定した 
 $\Av_{\mathrm{known}}$ と $\Av_{\mathrm{pseudo}}$，および差分 $\Delta \Av=\Av_{\mathrm{known}}-\Av_{\mathrm{pseudo}}$ により評価した。
 結果として，known条件とpseudo条件の間で，複数の潜在因子間結合に方向性を伴う差分が確認され，意味処理の条件差を潜在因子ネットワークの再編成として記述できる可能性が示された。
-一方で，本結果は探索的であり，係数の安定性と一般化可能性はbootstrap・permutation testおよび被験者拡張で今後検証する必要がある。
+一方で，本結果は探索的であり，係数の安定性と一般化可能性の検証は，bootstrap・permutation testおよび被験者拡張を今後の課題とする。
 本稿では，数式の意味を段階的に説明し，ERP，SCA，状態方程式，結合係数の解釈，および統計的検証の位置づけを明確化する。
 
 \end{abstract}
@@ -139,11 +146,11 @@ E_{c,n,ch}(t)
 と表す。
 
 \section{解析パイプラインと試行採択}
-解析全体の処理フローを図として示す。前処理，条件別エポック化，SCA，状態方程式推定，条件差評価までを一貫して可視化することで，審査時に「どの段階で何を入力し，何を出力したか」を明確にする。
-\figmaybe{0.90\linewidth}{figures/Fig01_pipeline_known_pseudo.png}{known/pseudo比較における解析パイプライン。}
+解析全体の処理フローを図として示す。前処理，条件別エポック化，SCA，状態方程式推定，条件差評価までを一貫して可視化することで，「どの段階で何を入力し，何を出力したか」を明確にする。
+\figmaybe{0.90\linewidth}{figures/Fig01_pipeline_known_pseudo.png}{known/pseudo比較における解析パイプライン}
 
 さらに，条件ごとの受理試行数を示し，推定結果が極端な試行数不均衡に依存していないかを確認する。
-\figmaybe{0.75\linewidth}{figures/Fig02A_accepted_trials_by_condition.png}{条件別の受理試行数。前処理後に解析へ投入された試行数を示す。}
+\figmaybe{0.75\linewidth}{figures/Fig02A_accepted_trials_by_condition.png}{条件別の受理試行数（前処理後）}
 
 条件 $c$ の全エポックは，3次元配列として
 \[
@@ -173,8 +180,8 @@ ERPは，条件内の試行を平均することで得られる。条件 $c$，�
     \item したがって，$\mathrm{ERP}_{c,ch}(t)$ は条件 $c$ における代表的な時間波形である。
 \end{enumerate}
 
-\figmaybe{0.85\linewidth}{figures/Fig02_ERP_all8_Fz.png}{条件別ERPの例（Fz）。}
-\figmaybe{0.85\linewidth}{figures/Fig02b_ERP_representative_Pz.png}{条件差が観察しやすい代表チャネル（Pz）のERP。}
+\figmaybe{0.85\linewidth}{figures/Fig02_ERP_all8_Fz.png}{条件別ERPの例（Fz）}
+\figmaybe{0.85\linewidth}{figures/Fig02b_ERP_representative_Pz.png}{条件差が観察しやすい代表チャネル（Pz）のERP}
 
 \chapter{SCAによる潜在因子抽出}
 
@@ -255,23 +262,23 @@ SCAでは，観測データをよく再構成しつつ，成分が解釈しや�
     \item 状態方程式の係数行列が $5\times5=25$ 個であり，解釈可能性を保てる。
 \end{enumerate}
 
-重要なのは，$K=5$ が唯一の正解だと主張することではない。本研究での主張は，$K=5$ が再構成性能と解釈可能性のバランスが良い主解析モデルである，ということである。博士論文としては，$K=4$ および $K=6$ を感度分析として示すことで，結論が成分数に過度に依存しないことを確認する必要がある。
+重要なのは，$K=5$ が唯一の正解だと主張することではない。本研究での主張は，$K=5$ が再構成性能と解釈可能性のバランスが良い主解析モデルである，ということである。再構成誤差は$K$に依存して変化するため，$K=4$ および $K=6$ の感度分析を併記し，主要な解釈が成分数の選択にどの程度影響されるかを評価する。
 
-\figmaybe{0.85\linewidth}{figures/Fig06_K_elbow_reconstruction_error.png}{$K$の候補ごとの再構成誤差。K=5採用の根拠として用いる。}
-\figmaybe{0.85\linewidth}{figures/Fig07a_alpha_reconstruction_error.png}{疎性係数$\alpha$に対する再構成誤差。}
-\figmaybe{0.85\linewidth}{figures/Fig07b_alpha_sparsity.png}{疎性係数$\alpha$に対する疎性指標。}
-\figmaybe{0.90\linewidth}{figures/Fig03_SCA_component_weights_heatmap.png}{SCA成分重みのヒートマップ。各潜在因子がどの電極に対応するかを確認する。}
+\figmaybe{0.85\linewidth}{figures/Fig06_K_elbow_reconstruction_error.png}{$K$の候補ごとの再構成誤差。誤差は$K$とともに単調に低下するため，主解析では解釈可能性とのバランスから $K=5$ を採用する}
+\figmaybe{0.85\linewidth}{figures/Fig07a_alpha_reconstruction_error.png}{疎性係数$\alpha$に対する再構成誤差}
+\figmaybe{0.85\linewidth}{figures/Fig07b_alpha_sparsity.png}{疎性係数$\alpha$に対する疎性指標}
+\figmaybe{0.90\linewidth}{figures/Fig03_SCA_component_weights_heatmap.png}{SCA成分重みのヒートマップ。各潜在因子がどの電極に対応するかを確認する}
 
 \section{潜在因子の時間推移と空間分布}
 因子重みのヒートマップだけでなく，条件平均の因子時系列を併記することで，「どの因子がいつ条件差を示すか」を読み取れる。
-\figmaybe{0.85\linewidth}{figures/Fig05_Factor1_condition_timecourse.png}{Factor 1 の条件別時系列。}
-\figmaybe{0.85\linewidth}{figures/Fig05_Factor3_condition_timecourse.png}{Factor 3 の条件別時系列。}
-\figmaybe{0.85\linewidth}{figures/Fig05_Factor5_condition_timecourse.png}{Factor 5 の条件別時系列。}
+\figmaybe{0.85\linewidth}{figures/Fig05_Factor1_condition_timecourse.png}{Factor 1 の条件別時系列}
+\figmaybe{0.85\linewidth}{figures/Fig05_Factor3_condition_timecourse.png}{Factor 3 の条件別時系列}
+\figmaybe{0.85\linewidth}{figures/Fig05_Factor5_condition_timecourse.png}{Factor 5 の条件別時系列}
 
 また，因子の空間的偏りはトポマップで確認する。これにより，特定因子が前頭・側頭・後頭のどの寄与を強く持つかを補助的に解釈できる。
-\figmaybe{0.70\linewidth}{figures/Fig04_Topomap_Factor1.png}{Factor 1 のトポマップ。}
-\figmaybe{0.70\linewidth}{figures/Fig04_Topomap_Factor3.png}{Factor 3 のトポマップ。}
-\figmaybe{0.70\linewidth}{figures/Fig04_Topomap_Factor5.png}{Factor 5 のトポマップ。}
+\figmaybe{0.70\linewidth}{figures/Fig04_Topomap_Factor1.png}{Factor 1 のトポマップ}
+\figmaybe{0.70\linewidth}{figures/Fig04_Topomap_Factor3.png}{Factor 3 のトポマップ}
+\figmaybe{0.70\linewidth}{figures/Fig04_Topomap_Factor5.png}{Factor 5 のトポマップ}
 
 \chapter{状態方程式による潜在因子間相互作用}
 
@@ -444,8 +451,8 @@ J_{\lambda}(\Av)=
 \]
 
 この値が小さいほど，推定された $\Av$ は潜在因子の時間変化をよく説明している。
-\figmaybe{0.80\linewidth}{figures/Fig09B_state_equation_fit_Factor1.png}{状態方程式の適合例（Factor 1）。観測微分とモデル予測の対応。}
-\figmaybe{0.80\linewidth}{figures/Fig09B_state_equation_fit_Factor4.png}{状態方程式の適合例（Factor 4）。}
+\figmaybe{0.80\linewidth}{figures/Fig09B_state_equation_fit_Factor1.png}{状態方程式の適合例（Factor 1）。観測微分とモデル予測の対応}
+\figmaybe{0.80\linewidth}{figures/Fig09B_state_equation_fit_Factor4.png}{状態方程式の適合例（Factor 4）}
 
 \chapter{条件別ネットワーク比較}
 
@@ -503,17 +510,17 @@ A_{ij}:F_j\rightarrow \frac{\dd F_i}{\dd t}
 
 図では，正の係数を赤，負の係数を青で示す。線の太さは係数の絶対値に対応する。自己ループは，$A_{ii}$ を表し，$F_i$ 自身が $F_i$ の時間変化率へ与える影響を意味する。
 
-\figmaybe{0.80\linewidth}{figures/Fig09_A_matrix_all_conditions.png}{全条件を統合して推定した結合行列。}
-\figmaybe{0.80\linewidth}{figures/Fig10_A_matrix_known.png}{known条件で推定した結合行列。}
-\figmaybe{0.80\linewidth}{figures/Fig10_A_matrix_pseudo.png}{pseudo条件で推定した結合行列。}
-\figmaybe{0.80\linewidth}{figures/Fig11_A_difference_known_minus_pseudo.png}{known条件とpseudo条件の差分行列。}
-\figmaybe{0.75\linewidth}{figures/Fig12_network_all_conditions.png}{全条件ネットワーク（符号と強度をエッジで可視化）。}
-\figmaybe{0.75\linewidth}{figures/Fig12_network_known.png}{known条件ネットワーク。}
-\figmaybe{0.75\linewidth}{figures/Fig12_network_pseudo.png}{pseudo条件ネットワーク。}
-\figmaybe{0.75\linewidth}{figures/Fig12_network_difference_known_minus_pseudo.png}{known-pseudo差分ネットワーク。}
-\figmaybe{0.85\linewidth}{figures/Fig13_top_edges_known_vs_pseudo.png}{条件差が大きい上位エッジの比較。}
+\figmaybe{0.80\linewidth}{figures/Fig09_A_matrix_all_conditions.png}{全条件を統合して推定した結合行列}
+\figmaybe{0.80\linewidth}{figures/Fig10_A_matrix_known.png}{known条件で推定した結合行列}
+\figmaybe{0.80\linewidth}{figures/Fig10_A_matrix_pseudo.png}{pseudo条件で推定した結合行列}
+\figmaybe{0.80\linewidth}{figures/Fig11_A_difference_known_minus_pseudo.png}{known条件とpseudo条件の差分行列}
+\figmaybe{0.75\linewidth}{figures/Fig12_network_all_conditions.png}{全条件ネットワーク（符号と強度をエッジで可視化）}
+\figmaybe{0.75\linewidth}{figures/Fig12_network_known.png}{known条件ネットワーク}
+\figmaybe{0.75\linewidth}{figures/Fig12_network_pseudo.png}{pseudo条件ネットワーク}
+\figmaybe{0.75\linewidth}{figures/Fig12_network_difference_known_minus_pseudo.png}{known-pseudo差分ネットワーク}
+\figmaybe{0.85\linewidth}{figures/Fig13_top_edges_known_vs_pseudo.png}{条件差が大きい上位エッジの比較}
 
-\chapter{統計的検証と審査対策}
+\chapter{統計的検証}
 
 \section{なぜ条件依存モデルを主解析にしないか}
 条件依存モデルは，例えば次の形で書ける。
@@ -676,7 +683,7 @@ Chapman \& Hall/CRC.
 \end{thebibliography}
 
 \appendix
-\chapter{審査で想定される質問と回答}
+\chapter{補足：想定される質問と回答}
 
 \section{なぜ\texorpdfstring{$K=5$}{K=5}か}
 $K=5$は，$K=4$より再構成性能が改善し，$K=6$よりもパラメータ数を抑えられるためである。ただし，$K=5$のみが正しいと主張するのではなく，$K=4$および$K=6$を感度分析として確認する。
@@ -698,16 +705,34 @@ A_{ij}:F_j(t)\rightarrow\frac{\dd F_i(t)}{\dd t}
 である。
 
 \chapter{Notebook出力図の配置方法}
-本TEXファイルは，notebookの出力図を\texttt{figures/}フォルダに置くことを想定している。たとえば，notebook実行後に得られる次のファイルを配置する。
+本TEXファイルは，notebookの出力図を\texttt{figures/}フォルダに置くことを想定している。本稿で参照する主な図ファイルは次の通りである。
 
 \begin{itemize}
+    \item \texttt{Fig01\_pipeline\_known\_pseudo.png}
+    \item \texttt{Fig02A\_accepted\_trials\_by\_condition.png}
     \item \texttt{Fig02\_ERP\_all8\_Fz.png}
+    \item \texttt{Fig02b\_ERP\_representative\_Pz.png}
     \item \texttt{Fig03\_SCA\_component\_weights\_heatmap.png}
+    \item \texttt{Fig04\_Topomap\_Factor1.png}
+    \item \texttt{Fig04\_Topomap\_Factor3.png}
+    \item \texttt{Fig04\_Topomap\_Factor5.png}
+    \item \texttt{Fig05\_Factor1\_condition\_timecourse.png}
+    \item \texttt{Fig05\_Factor3\_condition\_timecourse.png}
+    \item \texttt{Fig05\_Factor5\_condition\_timecourse.png}
     \item \texttt{Fig06\_K\_elbow\_reconstruction\_error.png}
+    \item \texttt{Fig07a\_alpha\_reconstruction\_error.png}
+    \item \texttt{Fig07b\_alpha\_sparsity.png}
+    \item \texttt{Fig09B\_state\_equation\_fit\_Factor1.png}
+    \item \texttt{Fig09B\_state\_equation\_fit\_Factor4.png}
     \item \texttt{Fig09\_A\_matrix\_all\_conditions.png}
     \item \texttt{Fig10\_A\_matrix\_known.png}
     \item \texttt{Fig10\_A\_matrix\_pseudo.png}
     \item \texttt{Fig11\_A\_difference\_known\_minus\_pseudo.png}
+    \item \texttt{Fig12\_network\_all\_conditions.png}
+    \item \texttt{Fig12\_network\_known.png}
+    \item \texttt{Fig12\_network\_pseudo.png}
+    \item \texttt{Fig12\_network\_difference\_known\_minus\_pseudo.png}
+    \item \texttt{Fig13\_top\_edges\_known\_vs\_pseudo.png}
 \end{itemize}
 
 図が存在しない場合でも，TEXはプレースホルダを表示してコンパイルできる。

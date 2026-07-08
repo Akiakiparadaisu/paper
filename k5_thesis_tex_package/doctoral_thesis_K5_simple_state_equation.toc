@@ -29,7 +29,7 @@
 \contentsline {section}{\numberline {6.1}known条件とpseudo条件の結合行列}{22}{section.6.1}%
 \contentsline {section}{\numberline {6.2}差分行列}{22}{section.6.2}%
 \contentsline {section}{\numberline {6.3}ネットワーク図の読み方}{23}{section.6.3}%
-\contentsline {chapter}{\numberline {第7章}統計的検証と審査対策}{31}{chapter.7}%
+\contentsline {chapter}{\numberline {第7章}統計的検証}{31}{chapter.7}%
 \contentsline {section}{\numberline {7.1}なぜ条件依存モデルを主解析にしないか}{31}{section.7.1}%
 \contentsline {section}{\numberline {7.2}なぜ時間窓モデルを主解析にしないか}{31}{section.7.2}%
 \contentsline {section}{\numberline {7.3}bootstrap信頼区間}{31}{section.7.3}%
@@ -46,7 +46,7 @@
 \contentsline {chapter}{\numberline {第10章}結論}{36}{chapter.10}%
 \contentsline {chapter}{\numberline {第11章}参考文献}{37}{chapter.11}%
 \contentsline {chapter}{参考文献}{38}{chapter*.27}%
-\contentsline {chapter}{\numberline {付録A}審査で想定される質問と回答}{39}{appendix.A}%
+\contentsline {chapter}{\numberline {付録A}補足：想定される質問と回答}{39}{appendix.A}%
 \contentsline {section}{\numberline {A.1}なぜ$K=5$か}{39}{section.A.1}%
 \contentsline {section}{\numberline {A.2}なぜFp1/Fp2を含めるか}{39}{section.A.2}%
 \contentsline {section}{\numberline {A.3}なぜ条件依存モデルを使わないか}{39}{section.A.3}%
