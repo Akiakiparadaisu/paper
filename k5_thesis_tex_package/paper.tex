@@ -1,0 +1,145 @@
+\begin{filecontents*}{references.bib}
+@article{Kutas1980,
+  author  = {Kutas, Marta and Hillyard, Steven A.},
+  title   = {Reading Senseless Sentences: Brain Potentials Reflect Semantic Incongruity},
+  journal = {Science},
+  year    = {1980},
+  volume  = {207},
+  number  = {4427},
+  pages   = {203--205},
+  doi     = {10.1126/science.7350657}
+}
+@article{Kutas2011,
+  author  = {Kutas, Marta and Federmeier, Kara D.},
+  title   = {Thirty Years and Counting: Finding Meaning in the {N400} Component of the Event-Related Brain Potential},
+  journal = {Annual Review of Psychology},
+  year    = {2011},
+  volume  = {62},
+  pages   = {621--647},
+  doi     = {10.1146/annurev.psych.093008.131123}
+}
+@book{Luck2014,
+  author    = {Luck, Steven J.},
+  title     = {An Introduction to the Event-Related Potential Technique},
+  edition   = {2},
+  publisher = {MIT Press},
+  year      = {2014}
+}
+@article{Widmann2015,
+  author  = {Widmann, Andreas and Schr{\"o}ger, Erich and Maess, Burkhard},
+  title   = {Digital Filter Design for Electrophysiological Data---A Practical Approach},
+  journal = {Journal of Neuroscience Methods},
+  year    = {2015},
+  volume  = {250},
+  pages   = {34--46},
+  doi     = {10.1016/j.jneumeth.2014.08.002}
+}
+@article{Friston2003,
+  author  = {Friston, Karl J. and Harrison, Lee and Penny, Will},
+  title   = {Dynamic Causal Modelling},
+  journal = {NeuroImage},
+  year    = {2003},
+  volume  = {19},
+  number  = {4},
+  pages   = {1273--1302},
+  doi     = {10.1016/S1053-8119(03)00202-7}
+}
+@article{Delorme2004,
+  author  = {Delorme, Arnaud and Makeig, Scott},
+  title   = {{EEGLAB}: An Open Source Toolbox for Analysis of Single-Trial {EEG} Dynamics Including Independent Component Analysis},
+  journal = {Journal of Neuroscience Methods},
+  year    = {2004},
+  volume  = {134},
+  number  = {1},
+  pages   = {9--21},
+  doi     = {10.1016/j.jneumeth.2003.10.009}
+}
+@article{Tibshirani1996,
+  author  = {Tibshirani, Robert},
+  title   = {Regression Shrinkage and Selection via the Lasso},
+  journal = {Journal of the Royal Statistical Society: Series B},
+  year    = {1996},
+  volume  = {58},
+  number  = {1},
+  pages   = {267--288}
+}
+@article{Hoerl1970,
+  author  = {Hoerl, Arthur E. and Kennard, Robert W.},
+  title   = {Ridge Regression: Biased Estimation for Nonorthogonal Problems},
+  journal = {Technometrics},
+  year    = {1970},
+  volume  = {12},
+  number  = {1},
+  pages   = {55--67}
+}
+@book{Efron1993,
+  author    = {Efron, Bradley and Tibshirani, Robert J.},
+  title     = {An Introduction to the Bootstrap},
+  publisher = {Chapman \& Hall/CRC},
+  year      = {1993}
+}
+\end{filecontents*}
+
+\documentclass[a4paper,11pt]{ltjsarticle}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,longtable,array,multirow}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage{siunitx}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup[table]{position=top, skip=4pt}
+\captionsetup[figure]{position=bottom, skip=4pt}
+\usepackage[backend=biber,style=numeric,sorting=none,maxbibnames=99]{biblatex}
+\addbibresource{references.bib}
+\usepackage{microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.25em}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\mat}[1]{\bm{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\diff}{\mathrm{d}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\title{文字刺激における意味処理の脳波解析：\\SCAと状態方程式に基づく潜在因子間相互作用の探索}
+\author{Tanaka Akito}
+\date{July 16, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本研究では，視覚における既知語（known）と擬似語（pseudo）の文字提示に対する8電極EEGを解析し，SCA（Sparse Component Analysis）で抽出した潜在因子の時間発展構造として記述し，
+意味処理の条件差が潜在因子間の時間発展構造の違いとして表現できる可能性を示す．
+健康な成人4名（男性2名・女性2名，20代--40代）のデータを統合し，意味確定点を\SI{0}{ms}としたエポック（\SI{-200}{ms}--\SI{1000}{ms}）を用いた。
+SCAでは観測行列$\mat{X}$を空間重み$\mat{M}$と因子時系列$\mat{F}$の積$\mat{X}\approx\mat{M}\mat{F}$で近似し，再構成性能と解釈可能性のバランスから潜在因子数$K=5$を採用した。
+その結果、空間重み$\mat{M}$に，「視覚入力や再評価に関わる後頭・頭頂成分」と「意味処理に関わる左右側頭成分」の分離を示唆する空間的特徴が認められた。
+特に，後頭・頭頂領域に重みをもつ成分は，文字刺激の視覚的処理や刺激情報の再確認を反映する候補成分として解釈される。
+一方，T7およびT8近傍に重みをもつ成分は，左右側頭部に投影される語彙・意味処理関連の信号成分を反映している可能性がある。
+因子時系列$\mat{F}$の状態方程式は
+\begin{equation*}
+\frac{\diff\vect{F}(t)}{\diff t}
+=\mat{A}\vect{F}(t)+\vect{\varepsilon}(t)
+\end{equation*}
+と仮定した。$\vect{\varepsilon}(t)$は独立推定する神経ノイズではなく，状態方程式で説明されない残差項である。
+明示的な外部入力項は含めず，刺激・条件効果はエポック整列済み$\vect{F}(t)$と条件別推定行列に委ねた。
+条件差は$\mat{A}_{\mathrm{known}}$と$\mat{A}_{\mathrm{pseudo}}$を別々にリッジ回帰で推定し，
+$\Delta\mat{A}=\mat{A}_{\mathrm{known}}-\mat{A}_{\mathrm{pseudo}}$で評価した。
+SCAは再構成$R^2=0.83$（$K=5$，$\alpha=1.0$）を達成した。
+状態方程式は因子微分の主要傾向を捉えたが，残差は大きく，単純線形モデルの限界が示された。
+$\Delta\mat{A}$では複数の因子対で符号・強度の差がみられ，意味処理の条件差を潜在因子ネットワークの再編成として探索的に記述できる可能性が示された。
+\end{abstract}
+
+\noindent\textbf{Keywords:} EEG, ERP, semantic processing, pseudoword, sparse component analysis, state equation, effective connectivity
+
+\section{背景}
+
+\end{document}

@@ -1,8 +1,0 @@
-item,decision,reason
-SCA components,K=5,balance between reconstruction and interpretability
-ERP channels,all 8 channels,same channel set as SCA; avoids Fp1/Fp2 omission question
-main state equation,dF/dt = A F,minimal and interpretable model
-condition comparison,"A_known, A_pseudo, Delta A",condition difference without adding modulation parameters
-condition-dependent model,not main analysis,higher parameter count and overfitting risk
-time-window model,not main analysis,short-window A estimates can be unstable
-statistical validation,bootstrap/permutation prepared,needed for final thesis-level support

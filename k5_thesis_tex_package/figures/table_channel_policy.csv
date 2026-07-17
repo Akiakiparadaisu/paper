@@ -1,9 +1,0 @@
-channel,used_in_ERP_main,used_in_SCA,used_in_state_equation,note
-Fp1,True,True,through SCA latent factors,frontal; eye artifact sensitive
-Fp2,True,True,through SCA latent factors,frontal; eye artifact sensitive
-Fz,True,True,through SCA latent factors,standard EEG channel
-T7,True,True,through SCA latent factors,standard EEG channel
-T8,True,True,through SCA latent factors,standard EEG channel
-Pz,True,True,through SCA latent factors,standard EEG channel
-O1,True,True,through SCA latent factors,standard EEG channel
-O2,True,True,through SCA latent factors,standard EEG channel
