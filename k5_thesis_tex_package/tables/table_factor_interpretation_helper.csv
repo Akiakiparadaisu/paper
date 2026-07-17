@@ -1,0 +1,6 @@
+factor,top_abs_channels,positive_channels,negative_channels,interpretation_rule
+Factor1,"O1 (-0.791), Pz (-0.744), O2 (-0.570), Fz (-0.425)","Fp1, Fp2, T8","O1, Pz, O2","Interpret as a sensor-space latent component, not as a direct cortical source."
+Factor2,"Fp1 (+0.815), Fp2 (+0.796), Fz (+0.488), Pz (+0.215)","Fp1, Fp2, Fz","O1, O2, T7","Interpret as a sensor-space latent component, not as a direct cortical source."
+Factor3,"T8 (-0.887), Fp1 (+0.000), Fz (-0.000), Fp2 (-0.000)","Fp1, Fp2, Fz","T8, Fp1, Fz","Interpret as a sensor-space latent component, not as a direct cortical source."
+Factor4,"O2 (+0.652), Fz (-0.486), Fp2 (+0.207), Pz (-0.054)","O2, Fp2, T7","Fz, Pz, T7","Interpret as a sensor-space latent component, not as a direct cortical source."
+Factor5,"T7 (+0.837), Pz (-0.074), Fp2 (+0.000), Fp1 (+0.000)","T7, Fp1, Fp2","Pz, Fp1, Fz","Interpret as a sensor-space latent component, not as a direct cortical source."
