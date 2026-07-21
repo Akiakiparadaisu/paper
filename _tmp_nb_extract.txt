@@ -1,0 +1,2578 @@
+
+======================================================================
+CELL 0 [markdown]
+======================================================================
+# SCA離散時間モデル解析ノートブック（K=5・SVD交互最適化版）
+
+## この修正版で変更したこと
+
+標準化EEG行列を
+
+$$
+X \approx MS
+$$
+
+と分解します。$M$ はチャンネルごとの空間重み、$S$ は潜在因子時系列です。
+
+本版では、制約
+
+$$
+\frac{1}{N}SS^\top=I_K
+$$
+
+を拡張ラグランジュ法で近似的に満たすのではなく、$S$ の更新ごとに特異値分解（SVD）を用いて厳密に満たします。
+
+- $M$：制約により得られる閉形式のsoft-threshold更新
+- $S$：直交Procrustes問題のSVD更新
+- $M$ と $S$ を交互に更新して目的関数を小さくする
+- 双対変数 $\Lambda$、罰則係数 $\rho$、バックトラッキングは使用しない
+- SCA後の離散時間行列 $B_h,C_h$ はリッジ回帰で推定する
+
+主解析の離散時間モデルは、
+
+$$
+\mathbf{F}_{n+h}=B_h\mathbf{F}_n+\mathbf{b}+\boldsymbol{\eta}_n
+$$
+
+です。
+
+## 記号の対応
+
+- $X\in\mathbb{R}^{C\times N}$：全試行・全時点を連結した標準化EEG
+- $M\in\mathbb{R}^{C\times K}$：SCA空間重み
+- $S\in\mathbb{R}^{K\times N}$：SCA潜在因子時系列
+- $F_n\in\mathbb{R}^{K}$：離散時間モデルで使用する時点 $n$ の因子ベクトル
+- $B_h$：$h$ サンプル後の状態を予測する遷移行列
+- $C_h$：$h$ サンプル後までの変化量を予測する行列
+
+======================================================================
+CELL 1 [markdown]
+======================================================================
+# 0. ライブラリと解析設定
+
+## 目的
+
+解析に必要なライブラリを読み込み、解析全体で使う設定値を定義します。
+
+## 重要な設定
+
+- `DATA_DIR`：CSVファイルが入っているフォルダ
+- `N_COMPONENTS`：SCAで抽出する潜在因子数
+- `SCA_LAM`：数式の $\lambda$ に対応する疎性の強さ
+- `SCA_MAX_ITER`：$M,S$ の交互更新回数の上限
+- `SCA_TOL_OBJECTIVE`：目的関数の相対変化に対する停止基準
+- `RIDGE_ALPHA`：離散時間モデル推定時の安定化係数
+
+最初は `FAST_MODE=True` で動作確認し、本番解析では `False` にします。
+
+======================================================================
+CELL 2 [code]
+======================================================================
+from pathlib import Path
+import os
+import re
+import glob
+import warnings
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from scipy.signal import butter, filtfilt, iirnotch
+from scipy.interpolate import griddata
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import r2_score
+
+warnings.filterwarnings("ignore")
+np.random.seed(42)
+
+# =========================================================
+# Data settings
+# =========================================================
+DATA_DIR = "data"
+CSV_PATTERN = "*.csv"
+
+FAST_MODE = False
+TEST_MAX_FILES = 3
+
+# =========================================================
+# EEG settings
+# =========================================================
+SFREQ = 1000
+CHANNELS = ["Fp1", "Fp2", "Fz", "T7", "T8", "Pz", "O1", "O2"]
+EVENT_COL = "Software Marker"
+EVENT_NAMES = {
+    "known": ("meaning_lock_known",),
+    "pseudo": ("meaning_lock_pseudo",),
+}
+CONDITION_ORDER = ["known", "pseudo"]
+
+TMIN = -0.2
+TMAX = 1.0
+BASELINE = (-0.2, 0.0)
+REJECT_UV = 150.0
+
+APPLY_NOTCH = True
+NOTCH_FREQ = 50.0
+APPLY_BANDPASS = True
+BANDPASS = (0.5, 30.0)
+
+# =========================================================
+# SCA settings: exact alternating block updates
+# =========================================================
+N_COMPONENTS = 5
+SCA_LAM = 0.05
+SCA_MAX_ITER = 250
+SCA_GRID_MAX_ITER = 80
+SCA_TOL_OBJECTIVE = 1e-7
+SCA_TRANSFORM_RIDGE = 1e-6
+SCA_VERBOSE = True
+
+RIDGE_ALPHA = 1e-2
+K_GRID = [2, 3, 4, 5, 6]
+LAM_GRID = [0.001, 0.005, 0.01, 0.05, 0.1, 0.2]
+
+# =========================================================
+# Figure settings
+# =========================================================
+OUTPUT_DIR = Path("paper_outputs")
+FIG_DIR = OUTPUT_DIR / "figures"
+TABLE_DIR = OUTPUT_DIR / "tables"
+FIG_DIR.mkdir(parents=True, exist_ok=True)
+TABLE_DIR.mkdir(parents=True, exist_ok=True)
+
+DPI = 300
+FIG_EXTENSIONS = ("png", "pdf")
+plt.rcParams.update({
+    "figure.dpi": 120,
+    "savefig.dpi": DPI,
+    "font.size": 10,
+    "axes.titlesize": 11,
+    "axes.labelsize": 10,
+    "legend.fontsize": 9,
+})
+
+# =========================================================
+# Validation settings
+# =========================================================
+RUN_BOOTSTRAP = True
+N_BOOTSTRAP = 500
+RUN_PERMUTATION = True
+N_PERMUTATIONS = 1000
+MIN_TRIALS_PER_GROUP_FOR_A = 5
+
+ERP_CHANNELS_MAIN = ["Fp1", "Fp2", "Fz", "T7", "T8", "Pz", "O1", "O2"]
+ERP_CHANNELS_REPRESENTATIVE = ["Fz", "T7", "T8", "Pz", "O1", "O2"]
+
+======================================================================
+CELL 3 [markdown]
+======================================================================
+# 1. 共通関数
+
+## 目的
+
+このセクションでは、以降の解析で繰り返し使う関数を定義します。
+
+主な関数は次です。
+
+| 関数 | 役割 |
+|---|---|
+| `read_cygnus_csv` | Cygnus形式または通常CSVを読み込む |
+| `get_event_indices` | Software Markerからイベント位置を取得する |
+| `make_epochs` | イベント周辺を切り出してエポックを作る |
+| `bandpass_filter` | EEGにバンドパスフィルタをかける |
+| `notch_filter` | 50Hzノイズを落とす |
+| `mean_ci` | 平均と95%信頼区間を計算する |
+| `save_current_figure` | 論文用図をPNG/PDFで保存する |
+
+## なぜ関数化するのか
+
+EEG解析では、同じ処理を何度も使います。  
+関数化しておくと、ミスを減らし、論文用の再現性も上がります。
+
+## 論文での意味
+
+Methodsでは、次のように説明できます。
+
+> EEG epochs were extracted around event markers and preprocessed using notch and band-pass filtering. Trials exceeding the artifact threshold were excluded.
+======================================================================
+CELL 4 [code]
+======================================================================
+def save_current_figure(name: str):
+    """Save the current figure in the publication figure folder."""
+    safe = re.sub(r'[\\/:*?"<>| ]+', "_", name)
+    for ext in FIG_EXTENSIONS:
+        path = FIG_DIR / f"{safe}.{ext}"
+        plt.savefig(path, bbox_inches="tight", facecolor="white")
+    print("saved:", FIG_DIR / f"{safe}.png")
+
+
+def read_cygnus_csv(path: str) -> pd.DataFrame:
+    """Read CSV whose header may start at a later Timestamp line."""
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+        lines = f.readlines()
+
+    header_idx = next(
+        (i for i, line in enumerate(lines) if line.startswith("Timestamp,")),
+        None
+    )
+
+    if header_idx is None:
+        return pd.read_csv(path, low_memory=False)
+
+    return pd.read_csv(path, skiprows=header_idx, low_memory=False)
+
+
+def marker_series(df: pd.DataFrame, event_col: str = EVENT_COL) -> pd.Series:
+    if event_col not in df.columns:
+        return pd.Series([""] * len(df), index=df.index)
+    return df[event_col].fillna("").astype(str).str.strip()
+
+
+def get_event_indices(df: pd.DataFrame, event_names) -> np.ndarray:
+    markers = marker_series(df).to_numpy()
+    return np.flatnonzero(np.isin(markers, list(event_names)))
+
+
+def bandpass_filter(data: np.ndarray, sfreq: int, l_freq: float, h_freq: float) -> np.ndarray:
+    nyq = sfreq / 2
+    b, a = butter(4, [l_freq / nyq, h_freq / nyq], btype="band")
+    return filtfilt(b, a, data, axis=0)
+
+
+def notch_filter(data: np.ndarray, sfreq: int, freq: float) -> np.ndarray:
+    b, a = iirnotch(w0=freq, Q=30, fs=sfreq)
+    return filtfilt(b, a, data, axis=0)
+
+
+def make_epochs(data, event_indices, sfreq, tmin, tmax, baseline=None, reject_uv=None):
+    pre = int(round(abs(tmin) * sfreq))
+    post = int(round(tmax * sfreq))
+    n_times = pre + post
+
+    epochs = []
+    rejected_edge = 0
+    rejected_artifact = 0
+
+    for idx in event_indices:
+        start = idx - pre
+        end = idx + post
+
+        if start < 0 or end > len(data):
+            rejected_edge += 1
+            continue
+
+        ep = data[start:end].copy()
+        times = (np.arange(start, end) - idx) / sfreq
+
+        if baseline is not None:
+            b0, b1 = baseline
+            mask = (times >= b0) & (times < b1)
+            if np.any(mask):
+                ep -= ep[mask].mean(axis=0, keepdims=True)
+
+        if reject_uv is not None:
+            if np.max(np.abs(ep)) > reject_uv:
+                rejected_artifact += 1
+                continue
+
+        epochs.append(ep)
+
+    arr = np.stack(epochs) if epochs else np.empty((0, n_times, data.shape[1]))
+
+    info = {
+        "total_events": len(event_indices),
+        "accepted": arr.shape[0],
+        "rejected_edge": rejected_edge,
+        "rejected_artifact": rejected_artifact,
+    }
+    return arr, info
+
+
+def load_one_file_epochs(path: str):
+    df = read_cygnus_csv(path)
+
+    missing = [ch for ch in CHANNELS if ch not in df.columns]
+    if missing:
+        raise ValueError(f"Missing EEG channels: {missing}")
+
+    eeg = df[CHANNELS].apply(pd.to_numeric, errors="coerce").to_numpy()
+
+    if np.isnan(eeg).any():
+        eeg = pd.DataFrame(eeg).interpolate(limit_direction="both").to_numpy()
+
+    if APPLY_NOTCH:
+        eeg = notch_filter(eeg, SFREQ, NOTCH_FREQ)
+
+    if APPLY_BANDPASS:
+        eeg = bandpass_filter(eeg, SFREQ, BANDPASS[0], BANDPASS[1])
+
+    out = {}
+    info_rows = []
+
+    for cond in CONDITION_ORDER:
+        names = EVENT_NAMES[cond]
+        idx = get_event_indices(df, names)
+        ep, info = make_epochs(
+            eeg, idx, SFREQ, TMIN, TMAX,
+            baseline=BASELINE,
+            reject_uv=REJECT_UV
+        )
+        out[cond] = ep
+        info_rows.append({
+            "file": os.path.basename(path),
+            "condition": cond,
+            **info
+        })
+
+    return out, pd.DataFrame(info_rows)
+
+
+def mean_ci(data, axis=0):
+    """Return mean and approximate 95% CI."""
+    data = np.asarray(data)
+    n = data.shape[axis]
+    m = np.nanmean(data, axis=axis)
+    if n <= 1:
+        ci = np.zeros_like(m)
+    else:
+        s = np.nanstd(data, axis=axis, ddof=1)
+        ci = 1.96 * s / np.sqrt(n)
+    return m, ci
+======================================================================
+CELL 5 [markdown]
+======================================================================
+# 2. CSV読み込みとエポック作成
+
+## 目的
+
+このセクションでは、指定フォルダ内のCSVファイルをすべて読み込み、known条件とpseudo条件のエポックを作成します。
+
+## 数学的な形
+
+最終的に、条件ごとに次の3次元配列を作ります。
+
+$$
+E_c \in \mathbb{R}^{N_c \times T \times C}
+$$
+
+ここで、
+
+- \(c\)：条件。knownまたはpseudo
+- \(N_c\)：条件 \(c\) の試行数
+- \(T\)：1エポック内の時間点数
+- \(C\)：チャンネル数
+
+## 直感的な説明
+
+1つのCSVには連続したEEGが入っています。  
+その中から、イベントマーカーを基準にして、刺激前後の短い区間を切り出します。  
+これがエポックです。
+
+## 出力の見方
+
+`accepted` が実際に解析に使われる試行数です。  
+`rejected_artifact` が多い場合、アーティファクト除外閾値が厳しすぎるか、瞬目や筋電が多い可能性があります。
+
+## 論文での書き方
+
+> EEG signals were segmented into epochs from −200 ms to 1000 ms relative to stimulus onset. Baseline correction was applied using the −200 to 0 ms interval.
+======================================================================
+CELL 6 [code]
+======================================================================
+files = sorted(glob.glob(os.path.join(DATA_DIR, CSV_PATTERN)))
+if FAST_MODE:
+    files = files[:TEST_MAX_FILES]
+
+if len(files) == 0:
+    raise FileNotFoundError(f"No CSV files found in {DATA_DIR}")
+
+print("CSV files:", len(files))
+for f in files:
+    print("-", f)
+
+
+def infer_subject_id(path):
+    """Infer subject/session label from filename.
+
+    This is intentionally conservative. If filenames do not contain a clear subject ID,
+    the file stem is used. The resulting label is used only for reproducibility checks,
+    not for clinical/biological interpretation.
+    """
+    stem = Path(path).stem
+    # Examples handled: subjectA_..., sub-01_..., A_..., B_..., C_...
+    m = re.match(r"(sub[-_]?\w+|subject[-_]?\w+|[A-Za-z])[_-]", stem)
+    if m:
+        return m.group(1)
+    return stem
+
+all_epochs = {cond: [] for cond in CONDITION_ORDER}
+per_file_epochs = []
+info_tables = []
+load_errors = []
+
+for path in files:
+    try:
+        ep_dict, info_df = load_one_file_epochs(path)
+        info_df["subject_id"] = infer_subject_id(path)
+        info_tables.append(info_df)
+        per_file_epochs.append({
+            "file": os.path.basename(path),
+            "path": path,
+            "subject_id": infer_subject_id(path),
+            "epochs": ep_dict,
+        })
+        for cond, ep in ep_dict.items():
+            if ep.shape[0] > 0:
+                all_epochs[cond].append(ep)
+    except Exception as exc:
+        load_errors.append({"file": os.path.basename(path), "error": repr(exc)})
+        print("ERROR:", path, repr(exc))
+
+load_info = pd.concat(info_tables, ignore_index=True) if info_tables else pd.DataFrame()
+load_errors_df = pd.DataFrame(load_errors)
+
+display(load_info)
+if len(load_errors_df) > 0:
+    display(load_errors_df)
+
+n_epoch_times = int(round(abs(TMIN) * SFREQ)) + int(round(TMAX * SFREQ))
+epoch_times = np.arange(n_epoch_times) / SFREQ + TMIN
+
+epochs_by_condition = {}
+for cond in CONDITION_ORDER:
+    blocks = all_epochs[cond]
+    if blocks:
+        epochs_by_condition[cond] = np.concatenate(blocks, axis=0)
+    else:
+        epochs_by_condition[cond] = np.empty((0, n_epoch_times, len(CHANNELS)))
+
+for cond, ep in epochs_by_condition.items():
+    print(cond, ep.shape)
+
+load_info.to_csv(TABLE_DIR / "table_loading_summary.csv", index=False)
+load_errors_df.to_csv(TABLE_DIR / "table_loading_errors.csv", index=False)
+
+--- OUTPUT ---
+CSV files: 4
+- data\260619094353_A_男性_20代.csv
+- data\260622141119_B_男性_30代.csv
+- data\260626111854_C_女性_40代.csv
+- data\260626114548_D_女性_40代.csv
+
+--- OUTPUT ---
+known (81, 1200, 8)
+pseudo (76, 1200, 8)
+
+======================================================================
+CELL 7 [markdown]
+======================================================================
+# 2A. データ監査：試行数・チャンネル・除外数
+
+## 目的
+
+博士論文・査読でまず聞かれるのは、解析結果そのものよりも、次の点です。
+
+- どのチャンネルを使ったか
+- Fp1/Fp2を使ったか
+- 条件ごとの試行数は十分か
+- 除外された試行数はどれくらいか
+- 被験者・セッションごとの偏りはあるか
+
+このセクションでは、解析前にそれらを表で固定します。
+
+======================================================================
+CELL 8 [code]
+======================================================================
+# Channel inclusion audit
+channel_policy_df = pd.DataFrame({
+    "channel": CHANNELS,
+    "used_in_ERP_main": [ch in ERP_CHANNELS_MAIN for ch in CHANNELS],
+    "used_in_SCA": [True for _ in CHANNELS],
+    "used_in_state_equation": ["through SCA latent factors" for _ in CHANNELS],
+    "note": [
+        "frontal; eye artifact sensitive" if ch in ["Fp1", "Fp2"] else "standard EEG channel"
+        for ch in CHANNELS
+    ],
+})
+display(channel_policy_df)
+channel_policy_df.to_csv(TABLE_DIR / "table_channel_policy.csv", index=False)
+
+# Trial count and rejection audit
+if len(load_info) > 0:
+    audit = load_info.copy()
+    audit["rejection_rate"] = 1.0 - audit["accepted"] / audit["total_events"].replace(0, np.nan)
+    display(audit)
+    audit.to_csv(TABLE_DIR / "table_trial_rejection_audit.csv", index=False)
+
+    pivot_trials = audit.pivot_table(
+        index=["subject_id", "file"],
+        columns="condition",
+        values="accepted",
+        aggfunc="sum",
+        fill_value=0,
+    ).reset_index()
+    display(pivot_trials)
+    pivot_trials.to_csv(TABLE_DIR / "table_trials_by_file_and_condition.csv", index=False)
+
+    fig, ax = plt.subplots(figsize=(8, 4))
+    trial_counts = audit.groupby("condition")["accepted"].sum().reindex(CONDITION_ORDER)
+    ax.bar(trial_counts.index, trial_counts.values)
+    ax.set_ylabel("Accepted trials")
+    ax.set_title("Accepted trials by condition")
+    fig.tight_layout()
+    save_current_figure("Fig02A_accepted_trials_by_condition")
+    plt.show()
+
+print("解析方針:")
+print("- ERP main figures include:", ERP_CHANNELS_MAIN)
+print("- SCA uses:", CHANNELS)
+print("- State equation is estimated on SCA latent factors, not directly on raw channels.")
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02A_accepted_trials_by_condition.png
+
+--- OUTPUT ---
+解析方針:
+- ERP main figures include: ['Fp1', 'Fp2', 'Fz', 'T7', 'T8', 'Pz', 'O1', 'O2']
+- SCA uses: ['Fp1', 'Fp2', 'Fz', 'T7', 'T8', 'Pz', 'O1', 'O2']
+- State equation is estimated on SCA latent factors, not directly on raw channels.
+
+======================================================================
+CELL 9 [markdown]
+======================================================================
+# 3. Figure 1：実験・解析フロー図
+
+## 目的
+
+論文の最初に載せる模式図を作ります。  
+この図は、読者に「この研究が何をしたのか」を一目で示すためのものです。
+
+## 図の読み方
+
+左から右に、以下の流れです。
+
+1. EEG CSVファイル  
+2. known / pseudo のエポック化  
+3. SCAによる潜在因子抽出  
+4. 潜在因子を状態変数として扱う  
+5. 離散時間モデルを推定する  
+6. knownとpseudoの \(A\) 行列を比較する  
+
+## 論文キャプション例
+
+**Figure 1. Overview of the SCA-state-space analysis pipeline.**  
+EEG data were segmented into known and pseudo-word epochs, decomposed into sparse latent factors, and modeled using a linear state-space equation to estimate directed interactions among latent factors.
+======================================================================
+CELL 10 [code]
+======================================================================
+fig, ax = plt.subplots(figsize=(10, 3))
+ax.axis("off")
+
+boxes = [
+    ("EEG CSV files", 0.06),
+    ("Epoching\nknown / pseudo", 0.25),
+    ("SCA\nM: soft-threshold\nS: SVD", 0.43),
+    ("Latent states\nF(t)", 0.60),
+    ("Discrete model\nF[n+h] = B_h F[n]", 0.77),
+    ("B/C difference\nknown - pseudo", 0.93),
+]
+
+for text, x in boxes:
+    ax.text(x, 0.5, text, ha="center", va="center",
+            bbox=dict(boxstyle="round,pad=0.4", fill=False),
+            transform=ax.transAxes)
+
+for i in range(len(boxes) - 1):
+    x1 = boxes[i][1] + 0.07
+    x2 = boxes[i + 1][1] - 0.07
+    ax.annotate("", xy=(x2, 0.5), xytext=(x1, 0.5),
+                xycoords=ax.transAxes,
+                arrowprops=dict(arrowstyle="->"))
+
+ax.set_title("Experimental and computational analysis pipeline")
+save_current_figure("Fig01_pipeline_known_pseudo_SVD")
+plt.show()
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig01_pipeline_known_pseudo_SVD.png
+
+======================================================================
+CELL 11 [markdown]
+======================================================================
+# 4. Figure 2：条件別ERP
+
+## 目的
+
+SCA-DCMに入る前に、通常のERPでknown条件とpseudo条件の違いを確認します。
+
+## なぜ必要か
+
+SCAや状態空間モデルは高度な解析ですが、まず基本的なERP差がどこに出ているかを確認する必要があります。  
+査読者も、いきなり潜在因子や離散時間モデルを見せられるより、まずERPを見たいはずです。
+
+## 数学
+
+条件 \(c\)、試行 \(n\)、チャンネル \(ch\)、時刻 \(t\) のエポックを
+
+$$
+E_{c,n,ch}(t)
+$$
+
+とすると、条件平均ERPは
+
+$$
+\mathrm{ERP}_{c,ch}(t)
+=
+\frac{1}{N_c}
+\sum_{n=1}^{N_c}
+E_{c,n,ch}(t)
+$$
+
+です。
+
+95%信頼区間は近似的に、
+
+$$
+\mathrm{CI}(t)
+=
+1.96
+\frac{\sigma(t)}{\sqrt{N_c}}
+$$
+
+で表示しています。
+
+## 出力の見方
+
+- 0 ms付近：刺激提示
+- 0〜200 ms：視覚処理
+- 300〜600 ms：意味処理やN400周辺
+- 600 ms以降：判断、再確認、後続処理
+
+## 論文キャプション例
+
+**Figure 2. Condition-averaged ERPs for known and pseudo-word conditions.**  
+Shaded areas indicate approximate 95% confidence intervals across trials.
+======================================================================
+CELL 12 [code]
+======================================================================
+# Main ERP figures: all 8 channels used in SCA
+ERP_CHANNELS = [ch for ch in ERP_CHANNELS_MAIN if ch in CHANNELS]
+
+for ch in ERP_CHANNELS:
+    ch_idx = CHANNELS.index(ch)
+    fig, ax = plt.subplots(figsize=(7, 4))
+
+    for cond in CONDITION_ORDER:
+        ep = epochs_by_condition[cond]
+        if ep.shape[0] == 0:
+            continue
+
+        waves = ep[:, :, ch_idx]
+        m, ci = mean_ci(waves, axis=0)
+
+        ax.plot(epoch_times, m, label=f"{cond} (n={ep.shape[0]})")
+        ax.fill_between(epoch_times, m - ci, m + ci, alpha=0.2)
+
+    ax.axvline(0, linestyle="--", linewidth=1)
+    ax.axhline(0, linewidth=0.8)
+    ax.set_xlabel("Time from stimulus onset [s]")
+    ax.set_ylabel("Amplitude [µV]")
+    ax.set_title(f"Condition-averaged ERP at {ch}")
+    ax.legend()
+    fig.tight_layout()
+    save_current_figure(f"Fig02_ERP_all8_{ch}")
+    plt.show()
+
+# Representative ERP set, useful when the paper needs a compact main figure.
+# The all-8-channel ERP figures above remain the formal audit figure.
+for ch in [c for c in ERP_CHANNELS_REPRESENTATIVE if c in CHANNELS]:
+    ch_idx = CHANNELS.index(ch)
+    fig, ax = plt.subplots(figsize=(7, 4))
+    for cond in CONDITION_ORDER:
+        ep = epochs_by_condition[cond]
+        if ep.shape[0] == 0:
+            continue
+        waves = ep[:, :, ch_idx]
+        m, ci = mean_ci(waves, axis=0)
+        ax.plot(epoch_times, m, label=f"{cond} (n={ep.shape[0]})")
+        ax.fill_between(epoch_times, m - ci, m + ci, alpha=0.2)
+    ax.axvline(0, linestyle="--", linewidth=1)
+    ax.axhline(0, linewidth=0.8)
+    ax.set_xlabel("Time from stimulus onset [s]")
+    ax.set_ylabel("Amplitude [µV]")
+    ax.set_title(f"Representative ERP at {ch}")
+    ax.legend()
+    fig.tight_layout()
+    save_current_figure(f"Fig02b_ERP_representative_{ch}")
+    plt.show()
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02_ERP_all8_Fp1.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02_ERP_all8_Fp2.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02_ERP_all8_Fz.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02_ERP_all8_T7.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02_ERP_all8_T8.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02_ERP_all8_Pz.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02_ERP_all8_O1.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02_ERP_all8_O2.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02b_ERP_representative_Fz.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02b_ERP_representative_T7.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02b_ERP_representative_T8.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02b_ERP_representative_Pz.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02b_ERP_representative_O1.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig02b_ERP_representative_O2.png
+
+======================================================================
+CELL 13 [markdown]
+======================================================================
+# 5. SCA入力行列 \(X\) の作成
+
+## 目的
+
+エポック化されたEEGを、SCAに入力できる2次元行列へ変換します。
+
+## 数学
+
+エポックデータは、
+
+$$
+E_c \in \mathbb{R}^{N_c \times T \times C}
+$$
+
+でした。
+
+SCAでは、
+
+$$
+X \in \mathbb{R}^{C \times (N T)}
+$$
+
+の形にします。
+
+つまり、試行と時間をつなげて、チャンネル × 時間点の行列に変換します。
+
+## 直感
+
+SCAは「複数チャンネルの波形を、少数の潜在因子で説明する」方法です。  
+そのため、各チャンネルの長い時系列が必要です。  
+そこで、全試行を時間方向につなげて1つの長い信号として扱います。
+
+## 注意点
+
+条件ごとに別々にSCAをかけると、Factor 1やFactor 2の意味が条件間でずれる可能性があります。  
+そのため、このノートブックではknownとpseudoをまとめてSCAに入れます。
+======================================================================
+CELL 14 [code]
+======================================================================
+def epochs_to_matrix(epochs_dict):
+    blocks = []
+    trial_labels = []
+    for cond in CONDITION_ORDER:
+        ep = epochs_dict[cond]
+        if ep.shape[0] == 0:
+            continue
+        block = ep.transpose(2, 0, 1).reshape(ep.shape[2], -1)
+        blocks.append(block)
+        trial_labels.extend([cond] * ep.shape[0])
+    if not blocks:
+        raise ValueError("No epochs available.")
+    return np.concatenate(blocks, axis=1), trial_labels
+
+X_raw, trial_condition_labels = epochs_to_matrix(epochs_by_condition)
+
+scaler = StandardScaler()
+X = scaler.fit_transform(X_raw.T).T
+
+print("X shape:", X.shape)
+print(pd.Series(trial_condition_labels).value_counts())
+--- OUTPUT ---
+X shape: (8, 188400)
+known     81
+pseudo    76
+Name: count, dtype: int64
+
+======================================================================
+CELL 15 [markdown]
+======================================================================
+# 6. Figure 6・7：因子数と疎性の評価
+
+## 目的
+
+SCAでは、因子数 $K$ と疎性パラメータ $\lambda$ を決める必要があります。
+
+本版では、次の制約付き目的関数を、$M$ と $S$ の閉形式更新を交互に行って最小化します。
+
+$$
+\min_{M,S}
+\frac{1}{2N}\lVert X-MS\rVert_F^2
++\lambda\lVert M\rVert_1
+$$
+
+ただし、
+
+$$
+\frac{1}{N}SS^\top=I_K
+$$
+
+です。
+
+モデル選択では、再構成MSE、$R^2$、$M$ の疎性、直交制約残差を比較します。
+
+======================================================================
+CELL 16 [code]
+======================================================================
+# ============================================================
+# SVDによる直交制約付きSCA
+# ============================================================
+
+def soft_threshold(x, threshold):
+    """L1正則化の近接写像。"""
+    return np.sign(x) * np.maximum(np.abs(x) - threshold, 0.0)
+
+
+def sca_objective(X, M, S, lam):
+    """制約付きSCAの目的関数と内訳を返す。"""
+    n_samples = X.shape[1]
+    reconstruction = 0.5 * np.sum((X - M @ S) ** 2) / n_samples
+    sparsity_penalty = lam * np.sum(np.abs(M))
+    return reconstruction + sparsity_penalty, reconstruction, sparsity_penalty
+
+
+def initialize_orthonormal_scores(X, n_components):
+    """SVDで SS^T/N=I を満たす初期Sを作る。"""
+    if n_components > min(X.shape):
+        raise ValueError("n_components must not exceed min(X.shape)")
+    _, _, Vt = np.linalg.svd(X, full_matrices=False)
+    return np.sqrt(X.shape[1]) * Vt[:n_components]
+
+
+def update_M_closed_form(X, S, lam):
+    """固定したSに対するMの厳密なsoft-threshold更新。"""
+    n_samples = X.shape[1]
+    # SS^T/N=I なのでM部分問題のHessianはIとなる。
+    return soft_threshold(X @ S.T / n_samples, lam)
+
+
+def update_S_procrustes(X, M):
+    """固定したMに対する直交Procrustes解をSVDで求める。"""
+    n_samples = X.shape[1]
+    U, _, Vt = np.linalg.svd(M.T @ X, full_matrices=False)
+    S = np.sqrt(n_samples) * (U @ Vt)
+    return S
+
+
+class SVDSCA:
+    """Mのsoft-threshold解とSのSVD解を交互更新する推定器。"""
+
+    def __init__(
+        self,
+        n_components,
+        lam=0.05,
+        max_iter=250,
+        tol_objective=1e-7,
+        transform_ridge=1e-6,
+        verbose=False,
+    ):
+        self.n_components = n_components
+        self.lam = lam
+        self.max_iter = max_iter
+        self.tol_objective = tol_objective
+        self.transform_ridge = transform_ridge
+        self.verbose = verbose
+
+    def fit(self, X_samples_features):
+        """入力shapeは (N,C)。内部では X=(C,N) を使う。"""
+        X = np.asarray(X_samples_features, dtype=float).T
+        S = initialize_orthonormal_scores(X, self.n_components)
+        previous_objective = np.inf
+        history = []
+        converged = False
+
+        for iteration in range(self.max_iter):
+            # 両方とも、相手を固定した部分問題の厳密解。
+            M = update_M_closed_form(X, S, self.lam)
+            S = update_S_procrustes(X, M)
+
+            objective, reconstruction, l1_penalty = sca_objective(
+                X, M, S, self.lam
+            )
+            constraint = S @ S.T / X.shape[1] - np.eye(self.n_components)
+            constraint_norm = np.linalg.norm(constraint, ord="fro")
+            relative_change = (
+                abs(objective - previous_objective)
+                / max(1.0, abs(previous_objective))
+                if np.isfinite(previous_objective)
+                else np.inf
+            )
+
+            history.append({
+                "iteration": iteration + 1,
+                "objective": objective,
+                "reconstruction_loss": reconstruction,
+                "l1_penalty": l1_penalty,
+                "constraint_norm": constraint_norm,
+                "relative_objective_change": relative_change,
+            })
+
+            if np.isfinite(previous_objective) and relative_change <= self.tol_objective:
+                converged = True
+                break
+            previous_objective = objective
+
+        self.components_ = M.T
+        self.M_ = M
+        self.S_ = S
+        self.history_ = pd.DataFrame(history)
+        self.n_iter_ = len(history)
+        self.constraint_norm_ = history[-1]["constraint_norm"]
+        self.converged_ = converged
+
+        if self.verbose:
+            print("SVD alternating iterations:", self.n_iter_)
+            print("Objective converged:", self.converged_)
+            print("Final constraint norm:", self.constraint_norm_)
+        return self
+
+    def fit_transform(self, X_samples_features):
+        self.fit(X_samples_features)
+        return self.S_.T
+
+    def transform(self, X_samples_features):
+        """固定したMへのridge最小二乗投影で新しい因子得点を求める。"""
+        X = np.asarray(X_samples_features, dtype=float).T
+        gram = self.M_.T @ self.M_ + self.transform_ridge * np.eye(self.n_components)
+        S = np.linalg.solve(gram, self.M_.T @ X)
+        return S.T
+
+
+def make_svd_sca(n_components, lam, verbose=False, quick=False):
+    return SVDSCA(
+        n_components=n_components,
+        lam=lam,
+        max_iter=SCA_GRID_MAX_ITER if quick else SCA_MAX_ITER,
+        tol_objective=SCA_TOL_OBJECTIVE,
+        transform_ridge=SCA_TRANSFORM_RIDGE,
+        verbose=verbose,
+    )
+
+
+def fit_sca_score(X, n_components, lam):
+    model = make_svd_sca(n_components, lam, verbose=False, quick=True)
+    S_tmp = model.fit_transform(X.T).T
+    M_tmp = model.M_
+    X_rec = M_tmp @ S_tmp
+    mse = np.mean((X - X_rec) ** 2)
+    r2 = r2_score(X.ravel(), X_rec.ravel())
+    sparsity = np.mean(np.abs(M_tmp) < 1e-3)
+    return mse, r2, sparsity, model.constraint_norm_, model.n_iter_
+
+
+grid_rows = []
+for k in K_GRID:
+    if k > len(CHANNELS):
+        continue
+    for lam in LAM_GRID:
+        mse, r2, sparsity, constraint_norm, n_iter = fit_sca_score(X, k, lam)
+        grid_rows.append({
+            "K": k,
+            "lam": lam,
+            "mse": mse,
+            "r2": r2,
+            "sparsity": sparsity,
+            "constraint_norm": constraint_norm,
+            "iterations": n_iter,
+        })
+
+grid_df = pd.DataFrame(grid_rows)
+display(grid_df)
+grid_df.to_csv(TABLE_DIR / "table_model_selection_grid_SVD.csv", index=False)
+
+sel = grid_df[grid_df["lam"] == SCA_LAM].copy()
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.plot(sel["K"], sel["mse"], marker="o")
+ax.set_xlabel("Number of SCA factors K")
+ax.set_ylabel("Reconstruction MSE")
+ax.set_title(f"SVD-SCA model selection by K (lambda={SCA_LAM})")
+fig.tight_layout()
+save_current_figure("Fig06_K_elbow_reconstruction_error_SVD")
+plt.show()
+
+sel = grid_df[grid_df["K"] == N_COMPONENTS].copy()
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.plot(sel["lam"], sel["mse"], marker="o")
+ax.set_xscale("log")
+ax.set_xlabel("Sparsity coefficient lambda")
+ax.set_ylabel("Reconstruction MSE")
+ax.set_title(f"SVD-SCA reconstruction error (K={N_COMPONENTS})")
+fig.tight_layout()
+save_current_figure("Fig07a_lambda_reconstruction_error_SVD")
+plt.show()
+
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.plot(sel["lam"], sel["sparsity"], marker="o")
+ax.set_xscale("log")
+ax.set_xlabel("Sparsity coefficient lambda")
+ax.set_ylabel("Proportion of near-zero weights")
+ax.set_title(f"SVD-SCA sparsity (K={N_COMPONENTS})")
+fig.tight_layout()
+save_current_figure("Fig07b_lambda_sparsity_SVD")
+plt.show()
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig06_K_elbow_reconstruction_error_SVD.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig07a_lambda_reconstruction_error_SVD.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig07b_lambda_sparsity_SVD.png
+
+======================================================================
+CELL 17 [markdown]
+======================================================================
+# 6A. K=5採用の根拠
+
+## 目的
+
+Kを5にした理由を、再構成性能だけでなく、過剰な複雑化を避ける観点から説明します。
+
+K=5の採用理由は次です。
+
+1. K=4より再構成性能が明確に改善する。
+2. K=6ほど複雑ではない。
+3. K=5なら離散時間モデルの係数は25個であり、条件別比較でも解釈可能性を保てる。
+4. K=4/K=6は感度分析として確認できる。
+
+======================================================================
+CELL 18 [code]
+======================================================================
+# Summary table for K selection at the chosen lambda
+k_summary = (
+    grid_df[grid_df["lam"] == SCA_LAM]
+    .sort_values("K")
+    .reset_index(drop=True)
+    .copy()
+)
+k_summary["delta_mse_from_previous_K"] = k_summary["mse"].diff()
+k_summary["delta_r2_from_previous_K"] = k_summary["r2"].diff()
+k_summary["n_A_parameters_simple"] = k_summary["K"] ** 2
+k_summary["n_A_parameters_known_pseudo_separate"] = 2 * (k_summary["K"] ** 2)
+display(k_summary)
+k_summary.to_csv(TABLE_DIR / "table_K_selection_justification.csv", index=False)
+
+row_k5 = k_summary[k_summary["K"] == N_COMPONENTS]
+if len(row_k5):
+    print("Adopted K:", N_COMPONENTS)
+    print("Reason: K=5 balances reconstruction performance and interpretability.")
+    print("Simple A parameters:", int(row_k5["n_A_parameters_simple"].iloc[0]))
+    print("Separate known/pseudo A parameters:", int(row_k5["n_A_parameters_known_pseudo_separate"].iloc[0]))
+
+--- OUTPUT ---
+Adopted K: 5
+Reason: K=5 balances reconstruction performance and interpretability.
+Simple A parameters: 25
+Separate known/pseudo A parameters: 50
+
+======================================================================
+CELL 19 [markdown]
+======================================================================
+# 7. SVD交互最適化によるSCAの実行
+
+## 7.1 解く問題
+
+$$
+\min_{M,S}
+\frac{1}{2N}\lVert X-MS\rVert_F^2
++\lambda\lVert M\rVert_1
+$$
+
+ただし、
+
+$$
+\frac{1}{N}SS^\top=I_K
+$$
+
+です。
+
+## 7.2 $M$ の閉形式更新
+
+$S$ を固定して二乗誤差を展開すると、制約 $SS^\top/N=I_K$ により $M$ 部分問題の二次項は単位行列になります。そのため、
+
+$$
+M^{+}
+=
+\operatorname{SoftThreshold}_{\lambda}
+\left(
+\frac{1}{N}XS^\top
+\right)
+$$
+
+が固定した $S$ に対する厳密解です。
+
+## 7.3 $S$ のSVD更新
+
+$M$ を固定して再構成誤差を展開すると、
+
+$$
+\lVert X-MS\rVert_F^2
+=
+\lVert X\rVert_F^2
+-2\langle M^\top X,S\rangle_F
++\operatorname{tr}(M^\top M SS^\top)
+$$
+
+です。制約 $SS^\top=NI_K$ の下では第1項と第3項が $S$ に依存しないため、
+
+$$
+\max_S\langle M^\top X,S\rangle_F
+\quad
+\mathrm{subject\ to}
+\quad
+SS^\top=NI_K
+$$
+
+を解けばよいことになります。
+
+$$
+M^\top X=U\Sigma V^\top
+$$
+
+とSVDすると、厳密解は、
+
+$$
+S^{+}=\sqrt{N}\,UV^\top
+$$
+
+です。この更新は毎回 $SS^\top/N=I_K$ を数値精度内で満たします。
+
+## 7.4 停止条件
+
+$M$ と $S$ の更新を交互に繰り返し、目的関数の相対変化が `SCA_TOL_OBJECTIVE` 以下になったら停止します。各ブロックを厳密に更新しますが、$M,S$ を同時に見た問題は非凸なので、大域的最適解は保証されません。
+
+======================================================================
+CELL 20 [code]
+======================================================================
+sca_model = make_svd_sca(
+    N_COMPONENTS,
+    SCA_LAM,
+    verbose=SCA_VERBOSE,
+    quick=False,
+)
+
+# 入力は (N,C)、返り値は (N,K)。数式に合わせて S=(K,N) に戻す。
+S = sca_model.fit_transform(X.T).T
+M = sca_model.M_
+X_hat = M @ S
+
+recon_mse = np.mean((X - X_hat) ** 2)
+recon_r2 = r2_score(X.ravel(), X_hat.ravel())
+sparsity = np.mean(np.abs(M) < 1e-3)
+orthogonality_residual = np.linalg.norm(
+    S @ S.T / S.shape[1] - np.eye(N_COMPONENTS), ord="fro"
+)
+
+print("Reconstruction MSE:", recon_mse)
+print("Reconstruction R2:", recon_r2)
+print("M sparsity:", sparsity)
+print("Objective converged:", sca_model.converged_)
+print("Alternating iterations:", sca_model.n_iter_)
+print("Constraint norm ||SS^T/N-I||_F:", orthogonality_residual)
+
+M_df = pd.DataFrame(
+    M,
+    index=CHANNELS,
+    columns=[f"Factor{k+1}" for k in range(N_COMPONENTS)],
+)
+display(M_df)
+M_df.to_csv(TABLE_DIR / "table_sca_weights_M_SVD.csv")
+
+sca_history_df = sca_model.history_.copy()
+display(sca_history_df.tail(10))
+sca_history_df.to_csv(TABLE_DIR / "table_sca_SVD_convergence_history.csv", index=False)
+
+fig, axes = plt.subplots(3, 1, figsize=(7, 9), sharex=True)
+axes[0].plot(sca_history_df["iteration"], sca_history_df["objective"])
+axes[0].set_ylabel("SCA objective")
+axes[0].set_title("SVD-SCA convergence diagnostics")
+axes[0].ticklabel_format(axis="y", style="plain", useOffset=False)
+
+axes[1].semilogy(
+    sca_history_df["iteration"],
+    np.maximum(sca_history_df["relative_objective_change"], 1e-16),
+)
+axes[1].axhline(SCA_TOL_OBJECTIVE, linestyle="--", label="tolerance")
+axes[1].set_ylabel("Relative objective change")
+axes[1].legend()
+
+axes[2].semilogy(
+    sca_history_df["iteration"],
+    np.maximum(sca_history_df["constraint_norm"], 1e-16),
+)
+axes[2].set_xlabel("Alternating iteration")
+axes[2].set_ylabel("Constraint norm")
+
+fig.tight_layout()
+save_current_figure("Fig_SVD_SCA_convergence")
+plt.show()
+
+--- OUTPUT ---
+SVD alternating iterations: 154
+Objective converged: True
+Final constraint norm: 7.490598443283325e-15
+Reconstruction MSE: 0.17587192878259617
+Reconstruction R2: 0.8241280712174033
+M sparsity: 0.525
+Objective converged: True
+Alternating iterations: 154
+Constraint norm ||SS^T/N-I||_F: 7.490598443283325e-15
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig_SVD_SCA_convergence.png
+
+======================================================================
+CELL 21 [markdown]
+======================================================================
+# 7A. SCA因子の解釈補助表
+
+## 目的
+
+SCA因子の解釈で質問されやすいのは、各因子がどの電極に依存しているかです。
+ここでは、各Factorについて重みの大きい電極を表にします。
+
+注意：SCAのFactorは「脳部位そのもの」ではなく、電極空間上の潜在成分です。したがって、解釈は「可能性」として記述します。
+
+======================================================================
+CELL 22 [code]
+======================================================================
+factor_interpretation_rows = []
+for k in range(N_COMPONENTS):
+    weights = pd.Series(M[:, k], index=CHANNELS)
+    top_abs = weights.abs().sort_values(ascending=False).head(4)
+    factor_interpretation_rows.append({
+        "factor": f"Factor{k+1}",
+        "top_abs_channels": ", ".join([f"{ch} ({weights[ch]:+.3f})" for ch in top_abs.index]),
+        "positive_channels": ", ".join(weights.sort_values(ascending=False).head(3).index),
+        "negative_channels": ", ".join(weights.sort_values(ascending=True).head(3).index),
+        "interpretation_rule": "Interpret as a sensor-space latent component, not as a direct cortical source.",
+    })
+
+factor_interpretation_df = pd.DataFrame(factor_interpretation_rows)
+display(factor_interpretation_df)
+factor_interpretation_df.to_csv(TABLE_DIR / "table_factor_interpretation_helper.csv", index=False)
+
+======================================================================
+CELL 23 [markdown]
+======================================================================
+# 8. Figure 3：SCA因子の電極重み
+
+## 目的
+
+各Factorがどの電極に強く現れているかを確認します。
+
+## 数学
+
+\(M_{c,k}\) は、チャンネル \(c\) にFactor \(k\) がどれくらい寄与しているかを表します。
+
+$$
+M =
+\begin{bmatrix}
+m_{Fp1,1} & m_{Fp1,2} & \cdots \\
+m_{Fp2,1} & m_{Fp2,2} & \cdots \\
+\vdots & \vdots & \ddots
+\end{bmatrix}
+$$
+
+## 出力の読み方
+
+- O1/O2に強いFactor：視覚処理候補
+- Fzに強いFactor：注意・制御候補
+- T7に強いFactor：左側頭・語彙処理候補
+- T8に強いFactor：右側頭・探索処理候補
+- Pzに強いFactor：判断・統合候補
+
+## 注意
+
+Factorの意味は自動的には決まりません。  
+電極重み、時間波形、条件差を合わせて解釈します。
+======================================================================
+CELL 24 [code]
+======================================================================
+fig, ax = plt.subplots(figsize=(7, 5))
+im = ax.imshow(M_df.values, aspect="auto")
+fig.colorbar(im, ax=ax, label="Weight")
+ax.set_xticks(range(N_COMPONENTS))
+ax.set_xticklabels(M_df.columns)
+ax.set_yticks(range(len(CHANNELS)))
+ax.set_yticklabels(CHANNELS)
+ax.set_title("SCA component weights")
+fig.tight_layout()
+save_current_figure("Fig03_SCA_component_weights_heatmap")
+plt.show()
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig03_SCA_component_weights_heatmap.png
+
+======================================================================
+CELL 25 [markdown]
+======================================================================
+# 9. Figure 4：SCA因子のsensor-space map
+
+## 目的
+
+電極重み \(M\) を頭皮上の位置に近い形で可視化します。
+
+## 注意
+
+8ch EEGなので、高密度EEGのような厳密なトポマップではありません。  
+論文では「topographic map」と強く言いすぎるより、**sensor-space component map** と書く方が安全です。
+
+## 出力の読み方
+
+各Factorがどの頭皮領域に分布しているかを直感的に確認します。
+
+## 論文キャプション例
+
+**Figure 4. Sensor-space maps of sparse component weights.**  
+Each map shows the spatial distribution of sensor weights for a latent factor.
+## Factor間比較のための表示設定
+
+Factor 1〜5には、全重みの最大絶対値から求めた同一の対称カラースケールを使用します。  
+したがって、各図の色の強さをFactor間で直接比較できます。
+
+======================================================================
+CELL 26 [code]
+======================================================================
+pos = {
+    "Fp1": (-0.4, 0.9),
+    "Fp2": (0.4, 0.9),
+    "Fz": (0.0, 0.45),
+    "T7": (-0.9, 0.0),
+    "T8": (0.9, 0.0),
+    "Pz": (0.0, -0.45),
+    "O1": (-0.4, -0.9),
+    "O2": (0.4, -0.9),
+}
+
+xy = np.array([pos[ch] for ch in CHANNELS])
+grid_x, grid_y = np.mgrid[-1:1:120j, -1:1:120j]
+circle = grid_x**2 + grid_y**2 <= 1.0
+
+# A single symmetric color scale makes all factors directly comparable.
+topomap_absmax = float(np.nanmax(np.abs(M)))
+topomap_ticks = np.linspace(-topomap_absmax, topomap_absmax, 5)
+
+for k in range(N_COMPONENTS):
+    values = M[:, k]
+    zi = griddata(xy, values, (grid_x, grid_y), method="cubic")
+    zi[~circle] = np.nan
+
+    fig, ax = plt.subplots(figsize=(4, 4))
+    im = ax.imshow(
+        zi.T,
+        origin="lower",
+        extent=(-1, 1, -1, 1),
+        aspect="equal",
+        cmap="RdBu_r",
+        vmin=-topomap_absmax,
+        vmax=topomap_absmax,
+    )
+    ax.scatter(xy[:, 0], xy[:, 1], s=30, color="#1f77b4", zorder=3)
+    for ch, (x, y) in pos.items():
+        ax.text(x, y + 0.05, ch, ha="center", va="bottom", fontsize=8)
+
+    head = plt.Circle((0, 0), 1, fill=False, color="black", linewidth=1.0)
+    ax.add_patch(head)
+    fig.colorbar(im, ax=ax, label="Weight", ticks=topomap_ticks)
+    ax.set_title(f"SCA sensor-space map: Factor {k+1}")
+    ax.axis("off")
+    fig.tight_layout()
+    save_current_figure(f"Fig04_Topomap_Factor{k+1}")
+    plt.show()
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig04_Topomap_Factor1.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig04_Topomap_Factor2.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig04_Topomap_Factor3.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig04_Topomap_Factor4.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig04_Topomap_Factor5.png
+
+======================================================================
+CELL 27 [markdown]
+======================================================================
+# 10. SCA因子を条件別エポックに戻す
+
+## 目的
+
+SCAでは全試行を時間方向につなげて解析しました。  
+しかし、論文ではknownとpseudoのFactor波形を比較したいので、再び条件別・試行別に戻します。
+
+## 数学
+
+SCAの出力行列は、
+
+$$
+S \in \mathbb{R}^{K \times NT}
+$$
+
+です（論文の \(\mathbf{S}\) に対応）。
+
+これを条件別エポックへ戻し、離散時間モデルでは
+
+$$
+F_c \in \mathbb{R}^{N_c \times T \times K}
+$$
+
+として扱います。\(S_{k,\ell}\) と \(F_k(t)\) は同一の潜在因子です。
+
+## 直感
+
+長くつなげたFactor波形を、元の試行ごとの形に切り戻す処理です。
+======================================================================
+CELL 28 [code]
+======================================================================
+def split_factor_epochs_by_condition(S, epochs_dict):
+    out = {}
+    cursor = 0
+
+    for cond in CONDITION_ORDER:
+        ep = epochs_dict[cond]
+        n_trials = ep.shape[0]
+        if n_trials == 0:
+            out[cond] = np.empty((0, n_epoch_times, S.shape[0]))
+            continue
+
+        n_points = n_trials * n_epoch_times
+        block = S[:, cursor:cursor+n_points]
+        cursor += n_points
+
+        out[cond] = block.reshape(S.shape[0], n_trials, n_epoch_times).transpose(1, 2, 0)
+
+    return out
+
+F_epochs_by_condition = split_factor_epochs_by_condition(S, epochs_by_condition)
+
+for cond, f_ep in F_epochs_by_condition.items():
+    print(cond, f_ep.shape)
+--- OUTPUT ---
+known (81, 1200, 5)
+pseudo (76, 1200, 5)
+
+======================================================================
+CELL 29 [markdown]
+======================================================================
+# 10A. 被験者・セッション別の潜在因子作成
+
+## 目的
+
+全試行をまとめた結果だけでは、「特定の被験者・セッションに依存していないか」という質問が出ます。
+ここでは、各ファイル単位でSCA潜在因子を再投影し、被験者・セッション別の確認に使える形にします。
+
+======================================================================
+CELL 30 [code]
+======================================================================
+def project_epochs_to_factors(ep):
+    """Project raw EEG epochs with the fitted SVD-SCA spatial weights.
+
+    ep shape: (n_trials, n_times, n_channels)
+    return shape: (n_trials, n_times, N_COMPONENTS)
+    """
+    if ep.shape[0] == 0:
+        return np.empty((0, ep.shape[1], N_COMPONENTS))
+    block = ep.transpose(2, 0, 1).reshape(ep.shape[2], -1)
+    block_z = scaler.transform(block.T).T
+    S_block = sca_model.transform(block_z.T)  # shape: (n_points, K)
+    return S_block.reshape(ep.shape[0], ep.shape[1], N_COMPONENTS)
+
+per_file_factor_epochs = []
+for item in per_file_epochs:
+    file_record = {
+        "file": item["file"],
+        "subject_id": item["subject_id"],
+        "factor_epochs": {},
+    }
+    for cond in CONDITION_ORDER:
+        file_record["factor_epochs"][cond] = project_epochs_to_factors(item["epochs"][cond])
+    per_file_factor_epochs.append(file_record)
+
+per_file_factor_summary = []
+for item in per_file_factor_epochs:
+    for cond in CONDITION_ORDER:
+        per_file_factor_summary.append({
+            "subject_id": item["subject_id"],
+            "file": item["file"],
+            "condition": cond,
+            "n_trials": item["factor_epochs"][cond].shape[0],
+        })
+per_file_factor_summary_df = pd.DataFrame(per_file_factor_summary)
+display(per_file_factor_summary_df)
+per_file_factor_summary_df.to_csv(TABLE_DIR / "table_per_file_factor_epoch_summary.csv", index=False)
+
+======================================================================
+CELL 31 [markdown]
+======================================================================
+# 11. Figure 5：SCA因子の条件別時系列
+
+## 目的
+
+各Factorがknown条件とpseudo条件でどのように変化するかを確認します。
+
+## 数学
+
+条件 \(c\)、試行 \(n\)、Factor \(k\) の波形を
+
+$$
+S_{c,n,k}(t)
+$$
+
+とすると、条件平均Factor波形は、
+
+$$
+\bar{S}_{c,k}(t)
+=
+\frac{1}{N_c}
+\sum_{n=1}^{N_c}
+S_{c,n,k}(t)
+$$
+
+です。
+
+## 出力の見方
+
+- 0〜200 msにピーク：視覚処理候補
+- 300〜600 msに差：意味処理候補
+- 600 ms以降の差：判断・再確認候補
+
+## 論文キャプション例
+
+**Figure 5. Condition-averaged latent factor time courses.**  
+Sparse latent factors showed condition-dependent temporal dynamics between known and pseudo-word trials.
+======================================================================
+CELL 32 [code]
+======================================================================
+for k in range(N_COMPONENTS):
+    fig, ax = plt.subplots(figsize=(7, 4))
+
+    for cond in CONDITION_ORDER:
+        f_ep = F_epochs_by_condition[cond]
+        if f_ep.shape[0] == 0:
+            continue
+        waves = f_ep[:, :, k]
+        m, ci = mean_ci(waves, axis=0)
+        ax.plot(epoch_times, m, label=f"{cond} (n={f_ep.shape[0]})")
+        ax.fill_between(epoch_times, m - ci, m + ci, alpha=0.2)
+
+    ax.axvline(0, linestyle="--", linewidth=1)
+    ax.axhline(0, linewidth=0.8)
+    ax.set_xlabel("Time from stimulus onset [s]")
+    ax.set_ylabel("Latent factor amplitude")
+    ax.set_title(f"Condition-averaged SCA time course: Factor {k+1}")
+    ax.legend()
+    fig.tight_layout()
+    save_current_figure(f"Fig05_Factor{k+1}_condition_timecourse")
+    plt.show()
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig05_Factor1_condition_timecourse.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig05_Factor2_condition_timecourse.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig05_Factor3_condition_timecourse.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig05_Factor4_condition_timecourse.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig05_Factor5_condition_timecourse.png
+
+======================================================================
+CELL 33 [markdown]
+======================================================================
+# 12. Figure 8：EEG再構成性能
+
+## 目的
+
+SCAで抽出した潜在因子が、元のEEGをどれくらい再現できているかを確認します。
+
+## 数学
+
+再構成EEGは、
+
+$$
+\hat{X}=MS
+$$
+
+です。
+
+再構成誤差は、
+
+$$
+\mathrm{MSE}
+=
+\frac{1}{CT}
+\sum_{c,t}
+\left(
+X_{c,t}
+-
+\hat{X}_{c,t}
+\right)^2
+$$
+
+です。
+
+決定係数 \(R^2\) も計算します。
+
+## 出力の見方
+
+元波形と再構成波形が大きくずれている場合、因子数が少なすぎる、または疎性が強すぎる可能性があります。
+
+## 論文キャプション例
+
+**Figure 6. Reconstruction performance of sparse component analysis.**  
+Original and reconstructed EEG waveforms are shown for representative channels.
+======================================================================
+CELL 34 [code]
+======================================================================
+# Reconstruction audit using a representative segment of the standardized data.
+n_show = min(2000, X.shape[1])
+reconstruction_rows = []
+
+for ch_idx, ch in enumerate(CHANNELS):
+    channel_mse = np.mean((X[ch_idx] - X_hat[ch_idx]) ** 2)
+    channel_r2 = r2_score(X[ch_idx], X_hat[ch_idx])
+    reconstruction_rows.append({"channel": ch, "mse": channel_mse, "r2": channel_r2})
+
+    fig, ax = plt.subplots(figsize=(8, 3.5))
+    ax.plot(X[ch_idx, :n_show], label="Original standardized EEG", linewidth=1)
+    ax.plot(X_hat[ch_idx, :n_show], label="SCA reconstruction", linewidth=1)
+    ax.set_xlabel("Concatenated sample")
+    ax.set_ylabel("Standardized amplitude")
+    ax.set_title(f"SCA reconstruction: {ch}")
+    ax.legend()
+    fig.tight_layout()
+    save_current_figure(f"Fig08_reconstruction_{ch}_SVD")
+    plt.show()
+
+reconstruction_by_channel_df = pd.DataFrame(reconstruction_rows)
+display(reconstruction_by_channel_df)
+reconstruction_by_channel_df.to_csv(
+    FIG_DIR / "table_reconstruction_by_channel_SVD.csv", index=False
+)
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig08_reconstruction_Fp1_SVD.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig08_reconstruction_Fp2_SVD.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig08_reconstruction_Fz_SVD.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig08_reconstruction_T7_SVD.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig08_reconstruction_T8_SVD.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig08_reconstruction_Pz_SVD.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig08_reconstruction_O1_SVD.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig08_reconstruction_O2_SVD.png
+
+======================================================================
+CELL 35 [markdown]
+======================================================================
+# 12.1 論文に記載するSCA最適化法
+
+本解析では、標準化EEG行列 $X$ を空間重み $M$ と潜在因子時系列 $S$ に分解した。再構成誤差と空間重みの $L_1$ 正則化からなる目的関数
+
+$$
+\frac{1}{2N}\lVert X-MS\rVert_F^2+\lambda\lVert M\rVert_1
+$$
+
+を、$SS^\top/N=I_K$ の制約下で最小化した。$M$ はsoft-thresholdによる閉形式で更新し、$S$ は $M^\top X$ の特異値分解から得られる直交Procrustes解 $S=\sqrt{N}UV^\top$ により更新した。両者を目的関数の相対変化が停止基準を満たすまで交互に更新した。
+
+この最適化後に得られた因子時系列を用いて、離散時間遷移行列 $B_h$ と変化量行列 $C_h$ をリッジ回帰で推定した。
+
+======================================================================
+CELL 36 [markdown]
+======================================================================
+# 13. 離散時間モデル：数値微分を使わない潜在因子間遷移
+
+潜在因子エポックに対して、$h$ サンプル後の状態と変化量を直接予測します。
+
+$$
+\mathbf F_{n+h}=B_h\mathbf F_n+\mathbf b+\boldsymbol\eta_n
+$$
+
+$$
+\mathbf F_{n+h}-\mathbf F_n=C_h\mathbf F_n+\mathbf c+\boldsymbol\xi_n
+$$
+
+$B_{h,i,j}$ は現在のFactor $j$から将来のFactor $i$への線形予測係数、$C_{h,i,j}$ は現在のFactor $j$からFactor $i$の変化量への線形予測係数です。
+
+======================================================================
+CELL 37 [code]
+======================================================================
+DISCRETE_LAG_MS = 20
+DISCRETE_LAG_SAMPLES = max(1, int(round(DISCRETE_LAG_MS * SFREQ / 1000)))
+DISCRETE_RIDGE_ALPHA = RIDGE_ALPHA
+
+print("Discrete lag [ms]:", DISCRETE_LAG_MS)
+print("Discrete lag [samples]:", DISCRETE_LAG_SAMPLES)
+print("Discrete ridge alpha:", DISCRETE_RIDGE_ALPHA)
+
+--- OUTPUT ---
+Discrete lag [ms]: 20
+Discrete lag [samples]: 20
+Discrete ridge alpha: 0.01
+
+======================================================================
+CELL 38 [markdown]
+======================================================================
+# 14. 離散時間モデルの推定関数
+
+試行境界をまたぐペアを作らないように、各エポック内で現在値と $h$ サンプル後の値を対応させます。係数は切片を正則化しない多変量リッジ回帰で推定します。
+
+======================================================================
+CELL 39 [code]
+======================================================================
+def _ridge_fit_multivariate(X_design, Y_target, ridge_alpha=1e-2, include_intercept=True):
+    X_design = np.asarray(X_design, dtype=float)
+    Y_target = np.asarray(Y_target, dtype=float)
+
+    if include_intercept:
+        x_mean = X_design.mean(axis=0, keepdims=True)
+        y_mean = Y_target.mean(axis=0, keepdims=True)
+        Xc = X_design - x_mean
+        Yc = Y_target - y_mean
+    else:
+        x_mean = np.zeros((1, X_design.shape[1]))
+        y_mean = np.zeros((1, Y_target.shape[1]))
+        Xc = X_design
+        Yc = Y_target
+
+    gram = Xc.T @ Xc + ridge_alpha * np.eye(Xc.shape[1])
+    coef_design = np.linalg.solve(gram, Xc.T @ Yc)  # source x target
+    intercept = (y_mean - x_mean @ coef_design).ravel()
+    prediction = X_design @ coef_design + intercept
+    return coef_design.T, intercept, prediction
+
+
+def estimate_discrete_models_from_factor_epochs(
+    factor_epochs,
+    lag_samples=20,
+    ridge_alpha=1e-2,
+    include_intercept=True,
+    return_diagnostics=False,
+):
+    factor_epochs = np.asarray(factor_epochs, dtype=float)
+    if factor_epochs.ndim != 3:
+        raise ValueError("factor_epochs must have shape (trials, times, factors)")
+    if factor_epochs.shape[1] <= lag_samples:
+        raise ValueError("lag_samples must be smaller than the epoch length")
+
+    X_now = factor_epochs[:, :-lag_samples, :].reshape(-1, factor_epochs.shape[2])
+    Y_future = factor_epochs[:, lag_samples:, :].reshape(-1, factor_epochs.shape[2])
+    Y_delta = Y_future - X_now
+
+    B, b, pred_future = _ridge_fit_multivariate(
+        X_now, Y_future, ridge_alpha, include_intercept
+    )
+    C, c, pred_delta = _ridge_fit_multivariate(
+        X_now, Y_delta, ridge_alpha, include_intercept
+    )
+
+    mse_future = np.mean((Y_future - pred_future) ** 2)
+    mse_delta = np.mean((Y_delta - pred_delta) ** 2)
+    diagnostics = {
+        "n_pairs": X_now.shape[0],
+        "mse_future": mse_future,
+        "mse_delta": mse_delta,
+        "r2_future": np.array([
+            r2_score(Y_future[:, k], pred_future[:, k])
+            for k in range(Y_future.shape[1])
+        ]),
+        "r2_delta": np.array([
+            r2_score(Y_delta[:, k], pred_delta[:, k])
+            for k in range(Y_delta.shape[1])
+        ]),
+        "intercept_B": b,
+        "intercept_C": c,
+    }
+
+    if return_diagnostics:
+        return B, C, mse_future, diagnostics
+    return B, C, mse_delta
+
+======================================================================
+CELL 40 [markdown]
+======================================================================
+# 15. 全条件をまとめた離散時間モデル
+
+======================================================================
+CELL 41 [code]
+======================================================================
+all_f_epochs = np.concatenate(
+    [F_epochs_by_condition[c] for c in CONDITION_ORDER if F_epochs_by_condition[c].shape[0] > 0],
+    axis=0,
+)
+
+B_all, C_all, mse_all, diag_all = estimate_discrete_models_from_factor_epochs(
+    all_f_epochs,
+    lag_samples=DISCRETE_LAG_SAMPLES,
+    ridge_alpha=DISCRETE_RIDGE_ALPHA,
+    include_intercept=True,
+    return_diagnostics=True,
+)
+
+print("B_all shape:", B_all.shape)
+print("C_all shape:", C_all.shape)
+print("Future-state MSE:", diag_all["mse_future"])
+print("Change MSE:", diag_all["mse_delta"])
+
+--- OUTPUT ---
+B_all shape: (5, 5)
+C_all shape: (5, 5)
+Future-state MSE: 0.2853528153516995
+Change MSE: 0.28535281535169743
+
+======================================================================
+CELL 42 [markdown]
+======================================================================
+# 16. 離散時間モデルの適合診断
+
+======================================================================
+CELL 43 [code]
+======================================================================
+diagnostic_rows = []
+for k in range(N_COMPONENTS):
+    diagnostic_rows.append({
+        "factor": f"Factor{k+1}",
+        "r2_future_all": diag_all["r2_future"][k],
+        "r2_delta_all": diag_all["r2_delta"][k],
+        "n_pairs": diag_all["n_pairs"],
+    })
+discrete_diagnostics_df = pd.DataFrame(diagnostic_rows)
+display(discrete_diagnostics_df)
+discrete_diagnostics_df.to_csv(TABLE_DIR / "table_discrete_fit_diagnostics_all.csv", index=False)
+
+======================================================================
+CELL 44 [markdown]
+======================================================================
+# 17. 条件別の離散時間モデル
+
+======================================================================
+CELL 45 [code]
+======================================================================
+condition_B = {}
+condition_C = {}
+condition_diagnostics = {}
+
+for cond in CONDITION_ORDER:
+    f_ep = F_epochs_by_condition[cond]
+    if f_ep.shape[0] == 0:
+        continue
+    B_cond, C_cond, _, diag_cond = estimate_discrete_models_from_factor_epochs(
+        f_ep,
+        lag_samples=DISCRETE_LAG_SAMPLES,
+        ridge_alpha=DISCRETE_RIDGE_ALPHA,
+        include_intercept=True,
+        return_diagnostics=True,
+    )
+    condition_B[cond] = B_cond
+    condition_C[cond] = C_cond
+    condition_diagnostics[cond] = diag_cond
+
+    pd.DataFrame(B_cond).to_csv(TABLE_DIR / f"matrix_B_{cond}.csv", index=False)
+    pd.DataFrame(C_cond).to_csv(TABLE_DIR / f"matrix_C_{cond}.csv", index=False)
+
+print("Estimated conditions:", list(condition_C))
+
+--- OUTPUT ---
+Estimated conditions: ['known', 'pseudo']
+
+======================================================================
+CELL 46 [markdown]
+======================================================================
+# 18. 条件別行列と差分行列の可視化
+
+======================================================================
+CELL 47 [code]
+======================================================================
+def plot_matrix_heatmap(mat, title, filename, cbar_label="coefficient", symmetric=False):
+    mat = np.asarray(mat, dtype=float)
+    vmax = np.max(np.abs(mat)) if symmetric else np.max(mat)
+    vmin = -vmax if symmetric else np.min(mat)
+    fig, ax = plt.subplots(figsize=(6, 5))
+    im = ax.imshow(mat, cmap="coolwarm", vmin=vmin, vmax=vmax, aspect="equal")
+    ax.set_xticks(range(mat.shape[1]), [f"F{k+1}" for k in range(mat.shape[1])])
+    ax.set_yticks(range(mat.shape[0]), [f"Delta F{k+1}" for k in range(mat.shape[0])])
+    ax.set_xlabel("Source factor at time n")
+    ax.set_ylabel("Target change at time n+h")
+    ax.set_title(title)
+    for i in range(mat.shape[0]):
+        for j in range(mat.shape[1]):
+            ax.text(j, i, f"{mat[i, j]:+.2f}", ha="center", va="center", fontsize=8)
+    fig.colorbar(im, ax=ax, label=cbar_label)
+    fig.tight_layout()
+    save_current_figure(filename)
+    plt.show()
+
+
+plot_matrix_heatmap(C_all, "Change matrix C: all conditions", "Fig09_C_all", symmetric=True)
+for cond, mat in condition_C.items():
+    plot_matrix_heatmap(mat, f"Change matrix C: {cond}", f"Fig10_C_{cond}", symmetric=True)
+
+if "known" in condition_C and "pseudo" in condition_C:
+    C_diff = condition_C["known"] - condition_C["pseudo"]
+    plot_matrix_heatmap(
+        C_diff,
+        "Change matrix difference: known - pseudo",
+        "Fig11_C_difference_known_minus_pseudo",
+        cbar_label="difference",
+        symmetric=True,
+    )
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig09_C_all.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig10_C_known.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig10_C_pseudo.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig11_C_difference_known_minus_pseudo.png
+
+======================================================================
+CELL 48 [markdown]
+======================================================================
+# 19. 条件差の大きい主要エッジ
+
+======================================================================
+CELL 49 [code]
+======================================================================
+edge_rows = []
+for cond, mat in condition_C.items():
+    for i in range(N_COMPONENTS):
+        for j in range(N_COMPONENTS):
+            edge_rows.append({
+                "condition": cond,
+                "target_factor": f"Factor{i+1}",
+                "source_factor": f"Factor{j+1}",
+                "edge": f"F{j+1}->DeltaF{i+1}",
+                "C": mat[i, j],
+            })
+
+edge_C_df = pd.DataFrame(edge_rows)
+edge_C_df.to_csv(TABLE_DIR / "table_condition_C_edges.csv", index=False)
+
+if "known" in condition_C and "pseudo" in condition_C:
+    diff_rows = []
+    C_diff = condition_C["known"] - condition_C["pseudo"]
+    for i in range(N_COMPONENTS):
+        for j in range(N_COMPONENTS):
+            diff_rows.append({
+                "edge": f"F{j+1}->DeltaF{i+1}",
+                "target_factor": f"Factor{i+1}",
+                "source_factor": f"Factor{j+1}",
+                "delta_C_known_minus_pseudo": C_diff[i, j],
+                "abs_delta_C": abs(C_diff[i, j]),
+            })
+    edge_difference_df = pd.DataFrame(diff_rows).sort_values("abs_delta_C", ascending=False)
+    display(edge_difference_df.head(10))
+    edge_difference_df.to_csv(TABLE_DIR / "table_top_C_differences.csv", index=False)
+
+======================================================================
+CELL 50 [markdown]
+======================================================================
+# 20. 被験者・セッション別の再現性確認
+
+======================================================================
+CELL 51 [code]
+======================================================================
+per_file_C_rows = []
+for item in per_file_factor_epochs:
+    for cond in CONDITION_ORDER:
+        f_ep = item["factor_epochs"][cond]
+        if f_ep.shape[0] < MIN_TRIALS_PER_GROUP_FOR_A:
+            continue
+        _, C_file, _, diag_file = estimate_discrete_models_from_factor_epochs(
+            f_ep,
+            lag_samples=DISCRETE_LAG_SAMPLES,
+            ridge_alpha=DISCRETE_RIDGE_ALPHA,
+            include_intercept=True,
+            return_diagnostics=True,
+        )
+        for i in range(N_COMPONENTS):
+            for j in range(N_COMPONENTS):
+                per_file_C_rows.append({
+                    "subject_id": item["subject_id"],
+                    "file": item["file"],
+                    "condition": cond,
+                    "edge": f"F{j+1}->DeltaF{i+1}",
+                    "C": C_file[i, j],
+                    "n_trials": f_ep.shape[0],
+                    "mean_r2_delta": np.nanmean(diag_file["r2_delta"]),
+                })
+
+per_file_C_df = pd.DataFrame(per_file_C_rows)
+display(per_file_C_df.head())
+per_file_C_df.to_csv(TABLE_DIR / "table_per_file_discrete_C_edges.csv", index=False)
+
+======================================================================
+CELL 52 [markdown]
+======================================================================
+# 21. Bootstrap と permutation：条件差の検証
+
+======================================================================
+CELL 53 [code]
+======================================================================
+def bootstrap_delta_C(F_known, F_pseudo, n_boot=500, seed=42):
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(n_boot):
+        known_sample = F_known[rng.integers(0, F_known.shape[0], size=F_known.shape[0])]
+        pseudo_sample = F_pseudo[rng.integers(0, F_pseudo.shape[0], size=F_pseudo.shape[0])]
+        _, C_k, _ = estimate_discrete_models_from_factor_epochs(
+            known_sample, DISCRETE_LAG_SAMPLES, DISCRETE_RIDGE_ALPHA
+        )
+        _, C_p, _ = estimate_discrete_models_from_factor_epochs(
+            pseudo_sample, DISCRETE_LAG_SAMPLES, DISCRETE_RIDGE_ALPHA
+        )
+        diffs.append(C_k - C_p)
+    return np.stack(diffs)
+
+
+def permutation_delta_C(F_known, F_pseudo, n_perm=1000, seed=42):
+    rng = np.random.default_rng(seed)
+    combined = np.concatenate([F_known, F_pseudo], axis=0)
+    n_known = F_known.shape[0]
+    diffs = []
+    for _ in range(n_perm):
+        perm = rng.permutation(combined.shape[0])
+        _, C_k, _ = estimate_discrete_models_from_factor_epochs(
+            combined[perm[:n_known]], DISCRETE_LAG_SAMPLES, DISCRETE_RIDGE_ALPHA
+        )
+        _, C_p, _ = estimate_discrete_models_from_factor_epochs(
+            combined[perm[n_known:]], DISCRETE_LAG_SAMPLES, DISCRETE_RIDGE_ALPHA
+        )
+        diffs.append(C_k - C_p)
+    return np.stack(diffs)
+
+
+if "known" in condition_C and "pseudo" in condition_C:
+    F_known = F_epochs_by_condition["known"]
+    F_pseudo = F_epochs_by_condition["pseudo"]
+    observed_diff = condition_C["known"] - condition_C["pseudo"]
+
+    if RUN_BOOTSTRAP:
+        boot = bootstrap_delta_C(F_known, F_pseudo, N_BOOTSTRAP)
+        rows = []
+        for i in range(N_COMPONENTS):
+            for j in range(N_COMPONENTS):
+                vals = boot[:, i, j]
+                rows.append({
+                    "edge": f"F{j+1}->DeltaF{i+1}",
+                    "observed_delta_C": observed_diff[i, j],
+                    "ci_low_2.5": np.percentile(vals, 2.5),
+                    "ci_high_97.5": np.percentile(vals, 97.5),
+                })
+        pd.DataFrame(rows).to_csv(TABLE_DIR / "table_bootstrap_delta_C_CI.csv", index=False)
+    else:
+        print("Bootstrap skipped. Set RUN_BOOTSTRAP=True for final validation.")
+
+    if RUN_PERMUTATION:
+        perm = permutation_delta_C(F_known, F_pseudo, N_PERMUTATIONS)
+        rows = []
+        for i in range(N_COMPONENTS):
+            for j in range(N_COMPONENTS):
+                null = perm[:, i, j]
+                observed = observed_diff[i, j]
+                p_value = (np.sum(np.abs(null) >= abs(observed)) + 1) / (len(null) + 1)
+                rows.append({
+                    "edge": f"F{j+1}->DeltaF{i+1}",
+                    "observed_delta_C": observed,
+                    "permutation_p_two_sided": p_value,
+                })
+        pd.DataFrame(rows).to_csv(TABLE_DIR / "table_permutation_delta_C_pvalues.csv", index=False)
+    else:
+        print("Permutation test skipped. Set RUN_PERMUTATION=True for final validation.")
+
+======================================================================
+CELL 54 [markdown]
+======================================================================
+# 22. 論文に書くときの表現
+
+本解析では、SVD交互最適化により得られた潜在因子時系列に対し、数値微分を用いず、$h$ サンプル後の潜在状態および変化量を現在の潜在状態から予測する離散時間モデルを適用した。係数行列はリッジ回帰により推定した。
+
+$C_{h,i,j}$ は、現在のFactor $j$が $h$ サンプル後までのFactor $i$の変化量に与える線形予測上の寄与を表す。これは解剖学的結合や厳密な神経因果を直接示すものではなく、SCA潜在空間における探索的な時間発展構造として解釈する。
+
+======================================================================
+CELL 55 [markdown]
+======================================================================
+# 23. 最終ネットワーク図
+
+全解析区間について、次の3種類のネットワークを作成します。
+
+1. known条件の変化行列 \(C_{known}\)
+2. pseudo条件の変化行列 \(C_{pseudo}\)
+3. 条件差 \(C_{known}-C_{pseudo}\)
+
+known・pseudoの単独図では、赤が正の係数、青が負の係数です。  
+条件差図では、赤がknownで大きい係数、青がknownで小さい係数です。
+
+線の太さは係数の絶対値に対応し、矢印はsource factorからtarget factorへの向きを表します。  
+自己結合は、ノード上部を大きく回り込むループ矢印として表示します。
+
+======================================================================
+CELL 56 [code]
+======================================================================
+from matplotlib.patches import FancyArrowPatch, Circle
+from matplotlib.lines import Line2D
+from matplotlib.path import Path as MplPath
+
+NETWORK_EDGE_THRESHOLD = 0.03
+NETWORK_MAX_EDGES = 8
+NETWORK_MIN_LINEWIDTH = 1.0
+NETWORK_MAX_LINEWIDTH = 6.0
+NETWORK_NODE_RADIUS = 0.12
+
+NETWORK_NODE_POSITIONS = {
+    0: (0.00, 0.78),
+    1: (-0.72, 0.38),
+    2: (-0.52, -0.58),
+    3: (0.35, -0.58),
+    4: (0.62, 0.38),
+}
+NETWORK_NODE_COLORS = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"]
+
+
+def _scaled_edge_width(value, reference_abs_value):
+    """Use one reference value so edge widths remain comparable."""
+    if reference_abs_value <= 0:
+        return NETWORK_MIN_LINEWIDTH
+    width = NETWORK_MAX_LINEWIDTH * abs(value) / reference_abs_value
+    return np.clip(width, NETWORK_MIN_LINEWIDTH, NETWORK_MAX_LINEWIDTH)
+
+
+def _select_network_edges(
+    matrix,
+    threshold=NETWORK_EDGE_THRESHOLD,
+    max_edges=NETWORK_MAX_EDGES,
+):
+    """Select strongest source j -> target i edges above a fixed threshold."""
+    edges = [
+        (target, source, matrix[target, source])
+        for target in range(matrix.shape[0])
+        for source in range(matrix.shape[1])
+        if abs(matrix[target, source]) >= threshold
+    ]
+    edges.sort(key=lambda item: abs(item[2]), reverse=True)
+    if max_edges is not None:
+        edges = edges[:max_edges]
+    return edges
+
+
+def network_legend_handles(legend_mode):
+    if legend_mode == "difference":
+        labels = ("larger in known", "smaller in known")
+    else:
+        labels = ("positive coefficient", "negative coefficient")
+    return [
+        Line2D([0], [0], color="red", linewidth=2.5, label=labels[0]),
+        Line2D([0], [0], color="blue", linewidth=2.5, label=labels[1]),
+    ]
+
+
+def draw_factor_network(
+    ax,
+    matrix,
+    title,
+    threshold=NETWORK_EDGE_THRESHOLD,
+    max_edges=NETWORK_MAX_EDGES,
+    width_reference=None,
+):
+    """Draw one factor network on an existing axis."""
+    matrix = np.asarray(matrix, dtype=float)
+    displayed_edges = _select_network_edges(matrix, threshold, max_edges)
+    edge_pairs = {(target, source) for target, source, _ in displayed_edges}
+
+    if width_reference is None:
+        width_reference = max(
+            (abs(value) for _, _, value in displayed_edges),
+            default=1.0,
+        )
+
+    # Draw edges first so nodes remain visually above them.
+    for target, source, value in displayed_edges:
+        color = "red" if value > 0 else "blue"
+        linewidth = _scaled_edge_width(value, width_reference)
+        x_source, y_source = NETWORK_NODE_POSITIONS[source]
+        x_target, y_target = NETWORK_NODE_POSITIONS[target]
+
+        if source == target:
+            # Draw an angled loop outside the node. Left-side nodes loop to the
+            # left; center/right-side nodes loop to the right. A cubic Bezier
+            # path keeps the arrowhead separate from the node boundary.
+            loop_side = -1.0 if x_source < -0.05 else 1.0
+            loop_start = (
+                x_source + loop_side * NETWORK_NODE_RADIUS * 0.55,
+                y_source + NETWORK_NODE_RADIUS * 0.83,
+            )
+            loop_control_1 = (
+                x_source + loop_side * NETWORK_NODE_RADIUS * 2.20,
+                y_source + NETWORK_NODE_RADIUS * 1.55,
+            )
+            loop_control_2 = (
+                x_source + loop_side * NETWORK_NODE_RADIUS * 2.35,
+                y_source - NETWORK_NODE_RADIUS * 0.65,
+            )
+            loop_end = (
+                x_source + loop_side * NETWORK_NODE_RADIUS * 0.92,
+                y_source - NETWORK_NODE_RADIUS * 0.40,
+            )
+            loop_path = MplPath(
+                [loop_start, loop_control_1, loop_control_2, loop_end],
+                [MplPath.MOVETO, MplPath.CURVE4, MplPath.CURVE4, MplPath.CURVE4],
+            )
+            loop = FancyArrowPatch(
+                path=loop_path,
+                arrowstyle="-|>",
+                mutation_scale=10 + 0.6 * linewidth,
+                l
+
+... [truncated] ...
+
+_C["known"] - condition_C["pseudo"],
+    }
+
+    # One reference makes widths directly comparable across all three panels.
+    final_network_width_reference = max(
+        float(np.max(np.abs(matrix)))
+        for matrix in final_network_matrices.values()
+    )
+
+    plot_factor_network(
+        final_network_matrices["known"],
+        title="Known network",
+        legend_mode="coefficient",
+        width_reference=final_network_width_reference,
+        filename="Fig12A_Final_network_known",
+    )
+    plot_factor_network(
+        final_network_matrices["pseudo"],
+        title="Pseudo network",
+        legend_mode="coefficient",
+        width_reference=final_network_width_reference,
+        filename="Fig12B_Final_network_pseudo",
+    )
+    plot_factor_network(
+        final_network_matrices["difference"],
+        title="Condition difference network: known - pseudo",
+        legend_mode="difference",
+        width_reference=final_network_width_reference,
+        filename="Fig12C_Final_network_known_minus_pseudo",
+    )
+
+    # Save a directly comparable three-panel figure.
+    fig, axes = plt.subplots(1, 3, figsize=(18, 6))
+    panel_specs = [
+        ("known", "Known", "coefficient"),
+        ("pseudo", "Pseudo", "coefficient"),
+        ("difference", "Known - pseudo", "difference"),
+    ]
+    for ax, (key, title, legend_mode) in zip(axes, panel_specs):
+        draw_factor_network(
+            ax,
+            final_network_matrices[key],
+            title=title,
+            width_reference=final_network_width_reference,
+        )
+        ax.legend(
+            handles=network_legend_handles(legend_mode),
+            loc="lower center",
+            fontsize=8,
+            frameon=True,
+        )
+    fig.suptitle("Final factor networks", fontsize=14)
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    save_current_figure("Fig12_Final_networks_known_pseudo_difference")
+    plt.show()
+else:
+    print("Final networks skipped because both known and pseudo models are required.")
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig12A_Final_network_known.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig12B_Final_network_pseudo.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig12C_Final_network_known_minus_pseudo.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig12_Final_networks_known_pseudo_difference.png
+
+======================================================================
+CELL 57 [markdown]
+======================================================================
+# 24. 時間窓別ネットワーク図
+
+## 目的
+
+全区間をまとめたネットワークだけでは、条件差が生じた時間帯を特定できません。  
+そこで、次の4区間ごとに離散時間モデルを再推定します。
+
+| Window | Time range | Interpretation candidate |
+|---|---:|---|
+| W1 | 0–300 ms | Early processing |
+| W2 | 300–500 ms | Semantic/N400-related interval |
+| W3 | 500–800 ms | Late processing |
+| W4 | 800–1000 ms | Rechecking/integration interval |
+
+各区間に含まれる潜在因子時系列だけを使い、区間内の
+
+\[
+\Delta \mathbf{x}_t=\mathbf{x}_{t+20\,\mathrm{ms}}-\mathbf{x}_t
+\]
+
+を推定します。各時間窓について、known、pseudo、known−pseudoの3種類を出力します。
+
+- known・pseudo：赤＝正の係数、青＝負の係数
+- known−pseudo：赤＝knownで大きい、青＝knownで小さい
+
+knownとpseudoでは共通の線幅基準を使い、条件間で直接比較できるようにします。  
+条件差図でも4時間窓に共通の線幅基準を使います。
+
+図の可読性のため、絶対値が `NETWORK_EDGE_THRESHOLD` 以上のうち、各図で最大8エッジを表示します。全係数はCSVに保存されます。
+
+======================================================================
+CELL 58 [code]
+======================================================================
+TIME_WINDOWS = [
+    {"id": "W1_000_300ms", "start": 0.0, "end": 0.3, "title": "0-300 ms"},
+    {"id": "W2_300_500ms", "start": 0.3, "end": 0.5, "title": "300-500 ms"},
+    {"id": "W3_500_800ms", "start": 0.5, "end": 0.8, "title": "500-800 ms"},
+    {"id": "W4_800_1000ms", "start": 0.8, "end": 1.0, "title": "800-1000 ms"},
+]
+
+time_window_models = {}
+time_window_diagnostics_rows = []
+time_window_edge_rows = []
+
+for window in TIME_WINDOWS:
+    time_mask = (epoch_times >= window["start"]) & (epoch_times < window["end"])
+    n_window_samples = int(time_mask.sum())
+
+    if n_window_samples <= DISCRETE_LAG_SAMPLES:
+        print(f"Skipped {window['title']}: insufficient samples.")
+        continue
+
+    window_result = {
+        "spec": window,
+        "time_mask": time_mask,
+        "condition_B": {},
+        "condition_C": {},
+        "diagnostics": {},
+    }
+
+    for cond in CONDITION_ORDER:
+        factor_epochs_window = F_epochs_by_condition[cond][:, time_mask, :]
+        if factor_epochs_window.shape[0] == 0:
+            continue
+
+        B_window, C_window, _, diagnostics_window = estimate_discrete_models_from_factor_epochs(
+            factor_epochs_window,
+            lag_samples=DISCRETE_LAG_SAMPLES,
+            ridge_alpha=DISCRETE_RIDGE_ALPHA,
+            include_intercept=True,
+            return_diagnostics=True,
+        )
+        window_result["condition_B"][cond] = B_window
+        window_result["condition_C"][cond] = C_window
+        window_result["diagnostics"][cond] = diagnostics_window
+
+        pd.DataFrame(B_window).to_csv(
+            TABLE_DIR / f"matrix_B_{cond}_{window['id']}.csv",
+            index=False,
+        )
+        pd.DataFrame(C_window).to_csv(
+            TABLE_DIR / f"matrix_C_{cond}_{window['id']}.csv",
+            index=False,
+        )
+        time_window_diagnostics_rows.append({
+            "window_id": window["id"],
+            "time_start_s": window["start"],
+            "time_end_s": window["end"],
+            "condition": cond,
+            "n_trials": factor_epochs_window.shape[0],
+            "n_time_samples": n_window_samples,
+            "n_transition_pairs": diagnostics_window["n_pairs"],
+            "mse_delta": diagnostics_window["mse_delta"],
+            "mean_r2_delta": np.nanmean(diagnostics_window["r2_delta"]),
+        })
+
+    if "known" in window_result["condition_C"] and "pseudo" in window_result["condition_C"]:
+        window_result["network_matrices"] = {
+            "known": window_result["condition_C"]["known"],
+            "pseudo": window_result["condition_C"]["pseudo"],
+            "difference": (
+                window_result["condition_C"]["known"]
+                - window_result["condition_C"]["pseudo"]
+            ),
+        }
+        pd.DataFrame(window_result["network_matrices"]["difference"]).to_csv(
+            TABLE_DIR / f"matrix_C_difference_known_minus_pseudo_{window['id']}.csv",
+            index=False,
+        )
+
+        for network_type, matrix in window_result["network_matrices"].items():
+            for target in range(N_COMPONENTS):
+                for source in range(N_COMPONENTS):
+                    value = matrix[target, source]
+                    time_window_edge_rows.append({
+                        "window_id": window["id"],
+                        "time_start_s": window["start"],
+                        "time_end_s": window["end"],
+                        "network_type": network_type,
+                        "source_factor": f"Factor{source+1}",
+                        "target_factor": f"Factor{target+1}",
+                        "edge": f"F{source+1}->DeltaF{target+1}",
+                        "coefficient": value,
+                        "abs_coefficient": abs(value),
+                    })
+
+    time_window_models[window["id"]] = window_result
+
+
+time_window_diagnostics_df = pd.DataFrame(time_window_diagnostics_rows)
+time_window_edge_df = pd.DataFrame(time_window_edge_rows)
+time_window_diagnostics_df.to_csv(
+    TABLE_DIR / "table_time_window
+
+... [truncated] ...
+
+ces"][network_spec["key"]],
+                title=window["title"],
+                width_reference=network_spec["width_reference"],
+            )
+        for ax in axes.ravel()[len(available_windows):]:
+            ax.axis("off")
+        fig.legend(
+            handles=network_legend_handles(network_spec["legend_mode"]),
+            loc="lower center",
+            ncol=2,
+            frameon=True,
+            bbox_to_anchor=(0.5, 0.01),
+        )
+        fig.suptitle(
+            f"Time-window networks: {network_spec['title']}",
+            fontsize=14,
+        )
+        fig.tight_layout(rect=(0, 0.05, 1, 0.96))
+        save_current_figure(network_spec["summary_filename"])
+        plt.show()
+
+    # Four direct-comparison figures, each with known/pseudo/difference columns.
+    for result in available_windows:
+        window = result["spec"]
+        fig, axes = plt.subplots(1, 3, figsize=(18, 6))
+        for ax, network_spec in zip(axes, network_specs):
+            draw_factor_network(
+                ax,
+                result["network_matrices"][network_spec["key"]],
+                title=network_spec["title"],
+                width_reference=network_spec["width_reference"],
+            )
+            ax.legend(
+                handles=network_legend_handles(network_spec["legend_mode"]),
+                loc="lower center",
+                fontsize=8,
+                frameon=True,
+            )
+        fig.suptitle(f"Factor networks: {window['title']}", fontsize=14)
+        fig.tight_layout(rect=(0, 0, 1, 0.96))
+        save_current_figure(
+            f"Fig14_{window['id']}_networks_known_pseudo_difference"
+        )
+        plt.show()
+else:
+    print("Time-window networks skipped because both conditions are required.")
+
+display(time_window_diagnostics_df)
+display(
+    time_window_edge_df.sort_values(
+        ["window_id", "network_type", "abs_coefficient"],
+        ascending=[True, True, False],
+    ).groupby(["window_id", "network_type"]).head(NETWORK_MAX_EDGES)
+)
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig13A_TimeWindow_networks_known.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig13B_TimeWindow_networks_pseudo.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig13C_TimeWindow_networks_known_minus_pseudo.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig14_W1_000_300ms_networks_known_pseudo_difference.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig14_W2_300_500ms_networks_known_pseudo_difference.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig14_W3_500_800ms_networks_known_pseudo_difference.png
+
+--- OUTPUT ---
+saved: paper_outputs\figures\Fig14_W4_800_1000ms_networks_known_pseudo_difference.png
+
+======================================================================
+CELL 59 [code]
+======================================================================
+
+======================================================================
+CELL 60 [code]
+======================================================================

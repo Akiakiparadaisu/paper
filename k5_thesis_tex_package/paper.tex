@@ -54,15 +54,6 @@
   pages   = {9--21},
   doi     = {10.1016/j.jneumeth.2003.10.009}
 }
-@article{Tibshirani1996,
-  author  = {Tibshirani, Robert},
-  title   = {Regression Shrinkage and Selection via the Lasso},
-  journal = {Journal of the Royal Statistical Society: Series B},
-  year    = {1996},
-  volume  = {58},
-  number  = {1},
-  pages   = {267--288}
-}
 @article{Hoerl1970,
   author  = {Hoerl, Arthur E. and Kennard, Robert W.},
   title   = {Ridge Regression: Biased Estimation for Nonorthogonal Problems},
@@ -94,8 +85,15 @@
 \usepackage{xcolor}
 \usepackage{caption}
 \usepackage{subcaption}
-\captionsetup[table]{position=top, skip=4pt}
-\captionsetup[figure]{position=bottom, skip=4pt}
+\captionsetup[table]{position=top, skip=4pt, font=small, labelfont=bf}
+\captionsetup[figure]{
+  position=bottom,
+  skip=8pt,
+  font=small,
+  labelfont=bf,
+  justification=centering,
+  singlelinecheck=true
+}
 \usepackage[backend=biber,style=numeric,sorting=none,maxbibnames=99]{biblatex}
 \addbibresource{references.bib}
 \usepackage{microtype}
@@ -106,10 +104,11 @@
 \newcommand{\vect}[1]{\bm{#1}}
 \newcommand{\mat}[1]{\bm{#1}}
 \newcommand{\R}{\mathbb{R}}
-\newcommand{\diff}{\mathrm{d}}
 \DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\SoftThreshold}{SoftThreshold}
 
-\title{文字刺激における意味処理の脳波解析：\\SCAと状態方程式に基づく潜在因子間相互作用の探索}
+\title{文字刺激における意味処理の脳波解析：\\
+SVD交互最適化SCAと離散時間モデルによる潜在因子間相互作用の探索}
 \author{Tanaka Akito}
 \date{July 16, 2026}
 
@@ -117,29 +116,294 @@
 \maketitle
 
 \begin{abstract}
-本研究では，視覚における既知語（known）と擬似語（pseudo）の文字提示に対する8電極EEGを解析し，SCA（Sparse Component Analysis）で抽出した潜在因子の時間発展構造として記述し，
-意味処理の条件差が潜在因子間の時間発展構造の違いとして表現できる可能性を示す．
+本研究では，視覚提示された既知語（known）と擬似語（pseudo）に対する8電極EEGを解析し，
+Sparse Component Analysis（SCA）で抽出した潜在因子の時間発展の条件差を記述する。
 健康な成人4名（男性2名・女性2名，20代--40代）のデータを統合し，意味確定点を\SI{0}{ms}としたエポック（\SI{-200}{ms}--\SI{1000}{ms}）を用いた。
-SCAでは観測行列$\mat{X}$を空間重み$\mat{M}$と因子時系列$\mat{F}$の積$\mat{X}\approx\mat{M}\mat{F}$で近似し，再構成性能と解釈可能性のバランスから潜在因子数$K=5$を採用した。
-その結果、空間重み$\mat{M}$に，「視覚入力や再評価に関わる後頭・頭頂成分」と「意味処理に関わる左右側頭成分」の分離を示唆する空間的特徴が認められた。
-特に，後頭・頭頂領域に重みをもつ成分は，文字刺激の視覚的処理や刺激情報の再確認を反映する候補成分として解釈される。
-一方，T7およびT8近傍に重みをもつ成分は，左右側頭部に投影される語彙・意味処理関連の信号成分を反映している可能性がある。
-因子時系列$\mat{F}$の状態方程式は
+受理試行数はknownで81試行，pseudoで76試行であった。
+SCAでは標準化EEG行列$\mat{X}$を空間重み$\mat{M}$と潜在因子時系列$\mat{S}$の積
 \begin{equation*}
-\frac{\diff\vect{F}(t)}{\diff t}
-=\mat{A}\vect{F}(t)+\vect{\varepsilon}(t)
+\mat{X}\approx\mat{M}\mat{S}
 \end{equation*}
-と仮定した。$\vect{\varepsilon}(t)$は独立推定する神経ノイズではなく，状態方程式で説明されない残差項である。
-明示的な外部入力項は含めず，刺激・条件効果はエポック整列済み$\vect{F}(t)$と条件別推定行列に委ねた。
-条件差は$\mat{A}_{\mathrm{known}}$と$\mat{A}_{\mathrm{pseudo}}$を別々にリッジ回帰で推定し，
-$\Delta\mat{A}=\mat{A}_{\mathrm{known}}-\mat{A}_{\mathrm{pseudo}}$で評価した。
-SCAは再構成$R^2=0.83$（$K=5$，$\alpha=1.0$）を達成した。
-状態方程式は因子微分の主要傾向を捉えたが，残差は大きく，単純線形モデルの限界が示された。
-$\Delta\mat{A}$では複数の因子対で符号・強度の差がみられ，意味処理の条件差を潜在因子ネットワークの再編成として探索的に記述できる可能性が示された。
+で近似し，$SS^\top/N=I_K$の制約下で$\mat{M}$（soft-threshold）と$\mat{S}$（SVD）を交互更新した。
+再構成性能と解釈可能性のバランスから$K=5$，$\lambda=0.05$を採用し，再構成$R^2=0.824$を得た。
+空間重み$\mat{M}$では，後頭・頭頂に強いFactor~1と，側頭（T7/T8）に強いFactor~5・Factor~3などが分離した。
+因子ベクトル$\vect{F}_n$に対する主解析の離散時間モデルは
+\begin{equation*}
+\vect{F}_{n+h}=\mat{B}_h\vect{F}_n+\vect{b}+\vect{\eta}_n,
+\qquad
+\vect{F}_{n+h}-\vect{F}_n=\mat{C}_h\vect{F}_n+\vect{c}+\vect{\xi}_n
+\end{equation*}
+とし，$h=\SI{20}{ms}$（20サンプル）のリッジ回帰で$\mat{B}_h$と変化行列$\mat{C}_h$を推定した。
+条件差は$\Delta\mat{C}=\mat{C}_{\mathrm{known}}-\mat{C}_{\mathrm{pseudo}}$で評価した。
+$\Delta\mat{C}$では自己ループ（とくにF5）やF4$\to$Delta~F1，F1$\to$Delta~F5などに差がみられ，
+意味処理の条件差を潜在因子ネットワークの再編成として探索的に記述できる可能性が示された。
 \end{abstract}
 
-\noindent\textbf{Keywords:} EEG, ERP, semantic processing, pseudoword, sparse component analysis, state equation, effective connectivity
+\noindent\textbf{Keywords:} EEG, ERP, semantic processing, pseudoword, sparse component analysis, SVD, discrete-time model, effective connectivity
 
 \section{背景}
+視覚単語の意味処理は，事象関連電位（event-related potential; ERP），とくにN400相当成分として評価されることが多い\cite{Kutas1980,Kutas2011,Luck2014}。
+既知語と擬似語の対比は，語彙・意味アクセスの有無を比較する標準的な枠組みである。
+一方，電極波形の条件差だけでは，複数の潜在過程がどう時間発展し相互に寄与するかは見えにくい。
 
+本研究では，観測EEGを少数の疎な潜在因子に分解し，その離散時間発展を線形モデルで記述する。
+厳密なDynamic Causal Modelling（DCM）\cite{Friston2003}ではなく，
+SCA潜在空間における探索的な時間発展構造の記述を目的とする。
+図\ref{fig:pipeline}に解析の流れを示す。
+EEG CSVからknown/pseudoエポックを作成し，SCA（$\mat{M}$: soft-threshold，$\mat{S}$: SVD）で潜在状態$\vect{F}(t)$を得たのち，
+離散モデル$\vect{F}[n+h]=\mat{B}_h\vect{F}[n]$を推定し，known$-$pseudoの$\mat{B}/\mat{C}$差を評価する。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{Fig01_pipeline_known_pseudo_SVD.png}
+\caption{実験・計算解析のパイプライン}
+\label{fig:pipeline}
+\end{figure}
+
+\section{方法}
+
+\subsection{被験者とデータ}
+健康な成人4名（男性2名・女性2名・20代--40代）のCygnus記録CSVを用いた。
+電極はFp1, Fp2, Fz, T7, T8, Pz, O1, O2の8点である。
+サンプリング周波数は\SI{1000}{Hz}とした。
+
+\subsection{前処理とエポック}
+\SI{50}{Hz}ノッチおよび\SI{0.5}{Hz}--\SI{30}{Hz}バンドパスを双方向に適用した\cite{Widmann2015}。
+意味確定マーカー（\texttt{meaning\_lock\_known} / \texttt{meaning\_lock\_pseudo}）を\SI{0}{ms}とし，
+\SI{-200}{ms}--\SI{1000}{ms}のエポックを切り出した。
+ベースラインは\SI{-200}{ms}--\SI{0}{ms}である。
+振幅が\SI{150}{\micro\volt}を超える試行はアーチファクトとして除外した。
+受理試行はknown 81，pseudo 76であった（図\ref{fig:trials}）。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{Fig02A_accepted_trials_by_condition.png}
+\caption{条件別の受理試行数}
+\label{fig:trials}
+\end{figure}
+
+\subsection{記号}
+表\ref{tab:notation}に主要記号をまとめる。図中の表記との対応も示す。
+
+\begin{table}[H]
+\centering
+\caption{主要記号と図中表記の対応}
+\label{tab:notation}
+\begin{tabular}{lll}
+\toprule
+記号 & 意味 & 図中の表記 \\
+\midrule
+$\mat{X}$ & 標準化EEG（チャンネル$\times$時点） & Original standardized EEG \\
+$\mat{M}$ & SCA空間重み & SCA component weights / Weight \\
+$\mat{S}$ & SCA潜在因子時系列 & Latent factor / Factor 1--5 \\
+$\vect{F}_n$ & 時点$n$の因子ベクトル & $F(t)$，F1--F5 \\
+$\mat{B}_h$ & $h$サンプル後の状態予測行列 & $B_h$ \\
+$\mat{C}_h$ & $h$サンプル後までの変化行列 & Change matrix C \\
+$\Delta F_i$ & 因子$i$の変化量$F_i[n+h]-F_i[n]$ & Delta F$i$ \\
+$K$ & SCA因子数 & Number of SCA factors K \\
+$\lambda$ & 疎性係数 & lambda \\
+known / pseudo & 既知語 / 擬似語条件 & known，pseudo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+本稿では，ヒートマップ・時系列図の「Factor~$k$」とネットワーク図の「F$k$」を同一の潜在因子として扱う。
+変化行列の行ラベル「Delta F$i$」は$\Delta F_i=F_i[n+h]-F_i[n]$を意味する。
+
+\subsection{SCA（SVD交互最適化）}
+全試行・全時点を連結した標準化EEGを$\mat{X}\in\R^{C\times N}$（$C=8$）とする。
+目的関数は
+\begin{equation}
+\min_{\mat{M},\mat{S}}
+\frac{1}{2N}\lVert\mat{X}-\mat{M}\mat{S}\rVert_F^2
++\lambda\lVert\mat{M}\rVert_1
+\quad\text{s.t.}\quad
+\frac{1}{N}\mat{S}\mat{S}^\top=I_K
+\label{eq:sca}
+\end{equation}
+である。$\mat{S}$を固定したとき，$\mat{M}$の閉形式更新は
+\begin{equation}
+\mat{M}^{+}
+=\SoftThreshold_{\lambda}\!\left(\frac{1}{N}\mat{X}\mat{S}^\top\right)
+\end{equation}
+である。$\mat{M}$を固定したとき，$\mat{S}$は直交Procrustes問題となり，
+$\mat{M}^\top\mat{X}=\mat{U}\mat{\Sigma}\mat{V}^\top$のSVDから
+\begin{equation}
+\mat{S}^{+}=\sqrt{N}\,\mat{U}\mat{V}^\top
+\end{equation}
+で厳密に制約を満たす。$\mat{M}$と$\mat{S}$を交互更新し，目的関数の相対変化が閾値以下で停止した。
+
+$K$と$\lambda$は格子探索で評価した（図\ref{fig:kelbow}）。
+図の横軸はNumber of SCA factors $K$，縦軸はReconstruction MSEである。
+主解析は$K=5$，$\lambda=0.05$（再構成$R^2=0.824$，疎性0.525）とした。
+$K=5$は，$K=4$からの改善が十分で$K=6$ほど複雑でなく，条件別$\mat{C}$の係数数（各25）も解釈可能な範囲であるためである。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{Fig06_K_elbow_reconstruction_error_SVD.png}
+\caption{SVD-SCAの因子数$K$の選択（$\lambda=0.05$）}
+\label{fig:kelbow}
+\end{figure}
+
+\subsection{離散時間モデル}
+SCA出力$\mat{S}$を試行$\times$時間$\times$因子のエポック$\mat{F}$に戻し，各時点のベクトルを$\vect{F}_n\in\R^{K}$と書く。
+試行境界をまたがないよう，各エポック内で現在値と$h$サンプル後を対応づけた。
+主解析では$h=\SI{20}{ms}$（20サンプル）とし，
+\begin{align}
+\vect{F}_{n+h}
+&=\mat{B}_h\vect{F}_n+\vect{b}+\vect{\eta}_n,
+\label{eq:B}\\
+\vect{F}_{n+h}-\vect{F}_n
+&=\mat{C}_h\vect{F}_n+\vect{c}+\vect{\xi}_n
+\label{eq:C}
+\end{align}
+を多変量リッジ回帰で推定した\cite{Hoerl1970}（リッジ係数$10^{-2}$，切片は正則化しない）。
+$\mat{B}_{h,ij}$は現在のF$j$から将来のF$i$への線形予測係数，
+$\mat{C}_{h,ij}$は現在のF$j$から変化量Delta~F$i$への線形予測係数である。
+条件差の主指標は
+\begin{equation}
+\Delta\mat{C}=\mat{C}_{\mathrm{known}}-\mat{C}_{\mathrm{pseudo}}
+\end{equation}
+とした。$\mat{C}$は解剖学的結合そのものではなく，SCA潜在空間における探索的な時間発展構造である\cite{Friston2003}。
+
+\section{結果}
+
+\subsection{ERP}
+条件平均ERP（図\ref{fig:erp}）では，刺激後中期以降にknownとpseudoの波形差が観察された。
+青がknown，橙がpseudoであり，網掛けは試行間の近似95\%信頼区間である。
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{Fig02b_ERP_representative_Fz.png}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{Fig02b_ERP_representative_Pz.png}
+\end{minipage}
+\caption{条件平均ERP（Fz，Pz）}
+\label{fig:erp}
+\end{figure}
+
+\subsection{SCA空間重みと因子時系列}
+図\ref{fig:heatmap}にSCA component weights（空間重み$\mat{M}$）を示す。
+行は電極，列はFactor~1--5，色はWeightである。
+Factor~1はO1/Pz/O2に強い負の重み，Factor~2はFp1/Fp2に強い正の重み，
+Factor~3はT8，Factor~5はT7にほぼ単極の重みをもつ（図\ref{fig:topo}；色バーは共通スケールのWeight）。
+これらはセンサ空間の潜在成分であり，皮質ソースそのものではない\cite{Delorme2004}。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{Fig03_SCA_component_weights_heatmap.png}
+\caption{SCA空間重み（SCA component weights）}
+\label{fig:heatmap}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{Fig04_Topomap_Factor1.png}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{Fig04_Topomap_Factor5.png}
+\end{minipage}
+\caption{SCAセンサ空間マップ（Factor~1，Factor~5）}
+\label{fig:topo}
+\end{figure}
+
+条件平均の因子時系列（図\ref{fig:factor}）では，Factor~1などにknown/pseudo差がみられた。
+横軸はTime from stimulus onset [s]，縦軸はLatent factor amplitudeである。
+凡例の$n$は受理試行数（known: $n=81$，pseudo: $n=76$）である。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{Fig05_Factor1_condition_timecourse.png}
+\caption{条件平均のSCA時系列（Factor~1）}
+\label{fig:factor}
+\end{figure}
+
+再構成例（図\ref{fig:recon}）では，Original standardized EEGとSCA reconstructionが概ね一致した。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{Fig08_reconstruction_Fz_SVD.png}
+\caption{Fzにおける標準化EEGとSCA再構成}
+\label{fig:recon}
+\end{figure}
+
+\subsection{変化行列Cとネットワーク}
+全条件まとめのChange matrix C（図\ref{fig:Call}）では，対角（自己ループ）が負で大きく，
+各因子が$h$サンプル後に平均回帰する傾向を示した。
+横軸はSource factor at time $n$（F1--F5），縦軸はTarget change at time $n+h$（Delta F1--Delta F5）である。
+将来状態予測の$R^2$は因子により約0.60--0.83であった一方，変化量予測の$R^2$は約0.05--0.12と低く，
+単純線形モデルが変化の一部しか説明しないことが示された。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\linewidth]{Fig09_C_all.png}
+\caption{変化行列$\mat{C}$（全条件）}
+\label{fig:Call}
+\end{figure}
+
+条件別$\mat{C}$の差$\Delta\mat{C}$（図\ref{fig:Cdiff}）では，
+絶対値上位にF5$\to$Delta~F5（$-0.074$），F4$\to$Delta~F1（$-0.047$），
+F1$\to$Delta~F5（$-0.032$）などが含まれた。
+正はknownで大きい係数，負はknownで小さい係数を表す。
+最終ネットワーク（図\ref{fig:network}）でも，Known/Pseudoで自己ループ強度が異なり，
+Known$-$pseudoパネルではF5，F2の自己ループおよびF4$\to$F1，F1$\to$F5の差が可視化された。
+単条件では赤が正係数・青が負係数，差分では赤がknownで大きい・青がknownで小さい。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\linewidth]{Fig11_C_difference_known_minus_pseudo.png}
+\caption{変化行列の差$\Delta\mat{C}$（known $-$ pseudo）}
+\label{fig:Cdiff}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{Fig12_Final_networks_known_pseudo_difference.png}
+\caption{最終因子ネットワーク（Known，Pseudo，Known$-$pseudo）}
+\label{fig:network}
+\end{figure}
+
+時間窓別（0--300，300--500，500--800，800--1000~ms）の$\mat{C}$でも窓ごとに差のパターンが変化したが，
+変化量の平均$R^2$はいずれも低く，補助的な探索結果として位置づける。
+
+\section{考察}
+SCAにより，後頭・頭頂優位のFactor~1と側頭優位のFactor~3/5が分離したことは，
+視覚入力・再評価と語彙・意味関連信号がセンサ空間で異なる重みをもつ可能性と整合的である。
+ただし因子ラベルは回転・符号に対して一意ではなく，解釈は仮説的である\cite{Delorme2004}。
+
+離散時間の$\mat{C}$は「現在の因子が$h$サンプル後の変化にどう寄与するか」を要約する。
+$\Delta\mat{C}$にみられた自己ループ差や側頭関連因子（F5）を含むエッジ差は，
+knownとpseudoで潜在ダイナミクスの安定性・結合が異なることを示唆する。
+一方，変化量$R^2$が低いことは，非線形性・外部入力・より長い時間尺度の効果を本モデルが捉えきれていないことを意味する。
+
+\section{限界}
+\begin{enumerate}[label=(\arabic*)]
+\item 被験者4名の試行を統合しており，被験者間変動を主解析で分離していない。
+\item 条件差の統計的有意性は主解析では未確定である（bootstrap/permutationは今後の課題）\cite{Efron1993}。
+\item SCA因子はセンサ空間の潜在成分であり，神経解剖学的ソースではない。
+\item $\mat{C}$は有効結合の厳密推定ではなく，当てはまりに基づく探索的記述である。
+\item Fp1/Fp2は瞬目の影響を受けやすい。
+\item $h=\SI{20}{ms}$の選択は解析設定であり，時間スケール依存性の系統検討が必要である。
+\end{enumerate}
+
+\section{結論}
+視覚known/pseudo EEGに対し，SVD交互最適化SCA（$\mat{X}\approx\mat{M}\mat{S}$）と
+離散時間モデル（$\mat{B}_h$，$\mat{C}_h$）を組み合わせた探索的枠組みを提示した。
+$K=5$，$\lambda=0.05$で$R^2=0.824$の再構成を得，
+$\Delta\mat{C}=\mat{C}_{\mathrm{known}}-\mat{C}_{\mathrm{pseudo}}$により因子ネットワークの条件差を記述した。
+本結果は意味処理差を潜在因子の時間発展構造として読む試みであり，
+統計的検証と被験者別再現を経たうえで解釈を進める必要がある。
+
+\section*{データおよびコードの利用可能性}
+解析はPython（NumPy，SciPy，scikit-learn，Matplotlib）で実装した。
+コードは\path{analysis_final_SVD_paper.ipynb}，図表は\path{figures/}および\path{tables/}に配置した。
+
+\printbibliography[title={参考文献}]
 \end{document}

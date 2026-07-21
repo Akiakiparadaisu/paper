@@ -16,5 +16,289 @@
   {}
 \endgroup
 
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global/global}
+    \entry{Kutas1980}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=7ceffd130c5288028d8fbfd1a369dda2}{%
+           family={Kutas},
+           familyi={K\bibinitperiod},
+           given={Marta},
+           giveni={M\bibinitperiod}}}%
+        {{hash=ed1b536f39e1d4516a4a348500d390eb}{%
+           family={Hillyard},
+           familyi={H\bibinitperiod},
+           given={Steven\bibnamedelima A.},
+           giveni={S\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+      }
+      \strng{namehash}{7eda577a5f5023c7a47b6079d1dd28b3}
+      \strng{fullhash}{7eda577a5f5023c7a47b6079d1dd28b3}
+      \strng{fullhashraw}{7eda577a5f5023c7a47b6079d1dd28b3}
+      \strng{bibnamehash}{7eda577a5f5023c7a47b6079d1dd28b3}
+      \strng{authorbibnamehash}{7eda577a5f5023c7a47b6079d1dd28b3}
+      \strng{authornamehash}{7eda577a5f5023c7a47b6079d1dd28b3}
+      \strng{authorfullhash}{7eda577a5f5023c7a47b6079d1dd28b3}
+      \strng{authorfullhashraw}{7eda577a5f5023c7a47b6079d1dd28b3}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Science}
+      \field{number}{4427}
+      \field{title}{Reading Senseless Sentences: Brain Potentials Reflect Semantic Incongruity}
+      \field{volume}{207}
+      \field{year}{1980}
+      \field{pages}{203\bibrangedash 205}
+      \range{pages}{3}
+      \verb{doi}
+      \verb 10.1126/science.7350657
+      \endverb
+    \endentry
+    \entry{Kutas2011}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=7ceffd130c5288028d8fbfd1a369dda2}{%
+           family={Kutas},
+           familyi={K\bibinitperiod},
+           given={Marta},
+           giveni={M\bibinitperiod}}}%
+        {{hash=ad253880704fedcd74f241f489657579}{%
+           family={Federmeier},
+           familyi={F\bibinitperiod},
+           given={Kara\bibnamedelima D.},
+           giveni={K\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+      }
+      \strng{namehash}{1fb5a12d71c6f83702664d1dbc98d72f}
+      \strng{fullhash}{1fb5a12d71c6f83702664d1dbc98d72f}
+      \strng{fullhashraw}{1fb5a12d71c6f83702664d1dbc98d72f}
+      \strng{bibnamehash}{1fb5a12d71c6f83702664d1dbc98d72f}
+      \strng{authorbibnamehash}{1fb5a12d71c6f83702664d1dbc98d72f}
+      \strng{authornamehash}{1fb5a12d71c6f83702664d1dbc98d72f}
+      \strng{authorfullhash}{1fb5a12d71c6f83702664d1dbc98d72f}
+      \strng{authorfullhashraw}{1fb5a12d71c6f83702664d1dbc98d72f}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Annual Review of Psychology}
+      \field{title}{Thirty Years and Counting: Finding Meaning in the {N400} Component of the Event-Related Brain Potential}
+      \field{volume}{62}
+      \field{year}{2011}
+      \field{pages}{621\bibrangedash 647}
+      \range{pages}{27}
+      \verb{doi}
+      \verb 10.1146/annurev.psych.093008.131123
+      \endverb
+    \endentry
+    \entry{Luck2014}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=25be94da1c854bbc1d4437a8f7e79569}{%
+           family={Luck},
+           familyi={L\bibinitperiod},
+           given={Steven\bibnamedelima J.},
+           giveni={S\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {MIT Press}%
+      }
+      \strng{namehash}{25be94da1c854bbc1d4437a8f7e79569}
+      \strng{fullhash}{25be94da1c854bbc1d4437a8f7e79569}
+      \strng{fullhashraw}{25be94da1c854bbc1d4437a8f7e79569}
+      \strng{bibnamehash}{25be94da1c854bbc1d4437a8f7e79569}
+      \strng{authorbibnamehash}{25be94da1c854bbc1d4437a8f7e79569}
+      \strng{authornamehash}{25be94da1c854bbc1d4437a8f7e79569}
+      \strng{authorfullhash}{25be94da1c854bbc1d4437a8f7e79569}
+      \strng{authorfullhashraw}{25be94da1c854bbc1d4437a8f7e79569}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{2}
+      \field{title}{An Introduction to the Event-Related Potential Technique}
+      \field{year}{2014}
+    \endentry
+    \entry{Friston2003}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=558c08870d21f7acad878d94e125a377}{%
+           family={Friston},
+           familyi={F\bibinitperiod},
+           given={Karl\bibnamedelima J.},
+           giveni={K\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=e8c32a428244daba919a10eb36879a72}{%
+           family={Harrison},
+           familyi={H\bibinitperiod},
+           given={Lee},
+           giveni={L\bibinitperiod}}}%
+        {{hash=efc1a0a2a37a32eeb2983584039acbaf}{%
+           family={Penny},
+           familyi={P\bibinitperiod},
+           given={Will},
+           giveni={W\bibinitperiod}}}%
+      }
+      \strng{namehash}{fdda458a76a3895824f02fbeb7a67704}
+      \strng{fullhash}{fdda458a76a3895824f02fbeb7a67704}
+      \strng{fullhashraw}{fdda458a76a3895824f02fbeb7a67704}
+      \strng{bibnamehash}{fdda458a76a3895824f02fbeb7a67704}
+      \strng{authorbibnamehash}{fdda458a76a3895824f02fbeb7a67704}
+      \strng{authornamehash}{fdda458a76a3895824f02fbeb7a67704}
+      \strng{authorfullhash}{fdda458a76a3895824f02fbeb7a67704}
+      \strng{authorfullhashraw}{fdda458a76a3895824f02fbeb7a67704}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{NeuroImage}
+      \field{number}{4}
+      \field{title}{Dynamic Causal Modelling}
+      \field{volume}{19}
+      \field{year}{2003}
+      \field{pages}{1273\bibrangedash 1302}
+      \range{pages}{30}
+      \verb{doi}
+      \verb 10.1016/S1053-8119(03)00202-7
+      \endverb
+    \endentry
+    \entry{Widmann2015}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=0767a6904a15a94622a92fa6ed317db7}{%
+           family={Widmann},
+           familyi={W\bibinitperiod},
+           given={Andreas},
+           giveni={A\bibinitperiod}}}%
+        {{hash=bff133cef44b76591dae36c4e6c30761}{%
+           family={Schröger},
+           familyi={S\bibinitperiod},
+           given={Erich},
+           giveni={E\bibinitperiod}}}%
+        {{hash=ff4383cf625eeabcfc2018bdaf8f69af}{%
+           family={Maess},
+           familyi={M\bibinitperiod},
+           given={Burkhard},
+           giveni={B\bibinitperiod}}}%
+      }
+      \strng{namehash}{f0a3356907b61139680274c3dbf67bc6}
+      \strng{fullhash}{f0a3356907b61139680274c3dbf67bc6}
+      \strng{fullhashraw}{f0a3356907b61139680274c3dbf67bc6}
+      \strng{bibnamehash}{f0a3356907b61139680274c3dbf67bc6}
+      \strng{authorbibnamehash}{f0a3356907b61139680274c3dbf67bc6}
+      \strng{authornamehash}{f0a3356907b61139680274c3dbf67bc6}
+      \strng{authorfullhash}{f0a3356907b61139680274c3dbf67bc6}
+      \strng{authorfullhashraw}{f0a3356907b61139680274c3dbf67bc6}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Neuroscience Methods}
+      \field{title}{Digital Filter Design for Electrophysiological Data---A Practical Approach}
+      \field{volume}{250}
+      \field{year}{2015}
+      \field{pages}{34\bibrangedash 46}
+      \range{pages}{13}
+      \verb{doi}
+      \verb 10.1016/j.jneumeth.2014.08.002
+      \endverb
+    \endentry
+    \entry{Hoerl1970}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=073bf156684ab93b481fb9a5dd6a82c7}{%
+           family={Hoerl},
+           familyi={H\bibinitperiod},
+           given={Arthur\bibnamedelima E.},
+           giveni={A\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+        {{hash=39f4e06a9e51f345e243e2b24175e7e4}{%
+           family={Kennard},
+           familyi={K\bibinitperiod},
+           given={Robert\bibnamedelima W.},
+           giveni={R\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{5ca383125b65b015cb46067f1150f462}
+      \strng{fullhash}{5ca383125b65b015cb46067f1150f462}
+      \strng{fullhashraw}{5ca383125b65b015cb46067f1150f462}
+      \strng{bibnamehash}{5ca383125b65b015cb46067f1150f462}
+      \strng{authorbibnamehash}{5ca383125b65b015cb46067f1150f462}
+      \strng{authornamehash}{5ca383125b65b015cb46067f1150f462}
+      \strng{authorfullhash}{5ca383125b65b015cb46067f1150f462}
+      \strng{authorfullhashraw}{5ca383125b65b015cb46067f1150f462}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Technometrics}
+      \field{number}{1}
+      \field{title}{Ridge Regression: Biased Estimation for Nonorthogonal Problems}
+      \field{volume}{12}
+      \field{year}{1970}
+      \field{pages}{55\bibrangedash 67}
+      \range{pages}{13}
+    \endentry
+    \entry{Delorme2004}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=f2da9d304dcabab3fce015473a50df83}{%
+           family={Delorme},
+           familyi={D\bibinitperiod},
+           given={Arnaud},
+           giveni={A\bibinitperiod}}}%
+        {{hash=0f35d71ad7faf3e017929b58ea2cb94a}{%
+           family={Makeig},
+           familyi={M\bibinitperiod},
+           given={Scott},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{501d9fd2e50eac9cb3a0a3ff1fb36e48}
+      \strng{fullhash}{501d9fd2e50eac9cb3a0a3ff1fb36e48}
+      \strng{fullhashraw}{501d9fd2e50eac9cb3a0a3ff1fb36e48}
+      \strng{bibnamehash}{501d9fd2e50eac9cb3a0a3ff1fb36e48}
+      \strng{authorbibnamehash}{501d9fd2e50eac9cb3a0a3ff1fb36e48}
+      \strng{authornamehash}{501d9fd2e50eac9cb3a0a3ff1fb36e48}
+      \strng{authorfullhash}{501d9fd2e50eac9cb3a0a3ff1fb36e48}
+      \strng{authorfullhashraw}{501d9fd2e50eac9cb3a0a3ff1fb36e48}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Neuroscience Methods}
+      \field{number}{1}
+      \field{title}{{EEGLAB}: An Open Source Toolbox for Analysis of Single-Trial {EEG} Dynamics Including Independent Component Analysis}
+      \field{volume}{134}
+      \field{year}{2004}
+      \field{pages}{9\bibrangedash 21}
+      \range{pages}{13}
+      \verb{doi}
+      \verb 10.1016/j.jneumeth.2003.10.009
+      \endverb
+    \endentry
+    \entry{Efron1993}{book}{}{}
+      \name{author}{2}{}{%
+        {{hash=5470455fc7dceb3ccf6db38cb22a113d}{%
+           family={Efron},
+           familyi={E\bibinitperiod},
+           given={Bradley},
+           giveni={B\bibinitperiod}}}%
+        {{hash=678c48302939b4b85d5ad2d85319617a}{%
+           family={Tibshirani},
+           familyi={T\bibinitperiod},
+           given={Robert\bibnamedelima J.},
+           giveni={R\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Chapman \& Hall/CRC}%
+      }
+      \strng{namehash}{5c03685c9f7f37796bba48432d40df61}
+      \strng{fullhash}{5c03685c9f7f37796bba48432d40df61}
+      \strng{fullhashraw}{5c03685c9f7f37796bba48432d40df61}
+      \strng{bibnamehash}{5c03685c9f7f37796bba48432d40df61}
+      \strng{authorbibnamehash}{5c03685c9f7f37796bba48432d40df61}
+      \strng{authornamehash}{5c03685c9f7f37796bba48432d40df61}
+      \strng{authorfullhash}{5c03685c9f7f37796bba48432d40df61}
+      \strng{authorfullhashraw}{5c03685c9f7f37796bba48432d40df61}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{An Introduction to the Bootstrap}
+      \field{year}{1993}
+    \endentry
+  \enddatalist
+\endrefsection
 \endinput
 
