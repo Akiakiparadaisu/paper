@@ -2376,13 +2376,12 @@
     <bcf:citekey order="1" intorder="1">Kutas1980</bcf:citekey>
     <bcf:citekey order="1" intorder="2">Kutas2011</bcf:citekey>
     <bcf:citekey order="1" intorder="3">Luck2014</bcf:citekey>
-    <bcf:citekey order="2" intorder="1">Friston2003</bcf:citekey>
-    <bcf:citekey order="3" intorder="1">Widmann2015</bcf:citekey>
-    <bcf:citekey order="4" intorder="1">Hoerl1970</bcf:citekey>
-    <bcf:citekey order="5" intorder="1">Friston2003</bcf:citekey>
+    <bcf:citekey order="2" intorder="1">Widmann2015</bcf:citekey>
+    <bcf:citekey order="3" intorder="1">Hoerl1970</bcf:citekey>
+    <bcf:citekey order="4" intorder="1">Friston2003</bcf:citekey>
+    <bcf:citekey order="5" intorder="1">Delorme2004</bcf:citekey>
     <bcf:citekey order="6" intorder="1">Delorme2004</bcf:citekey>
-    <bcf:citekey order="7" intorder="1">Delorme2004</bcf:citekey>
-    <bcf:citekey order="8" intorder="1">Efron1993</bcf:citekey>
+    <bcf:citekey order="7" intorder="1">Efron1993</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="none">

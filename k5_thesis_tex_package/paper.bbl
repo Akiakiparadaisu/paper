@@ -117,47 +117,6 @@
       \field{title}{An Introduction to the Event-Related Potential Technique}
       \field{year}{2014}
     \endentry
-    \entry{Friston2003}{article}{}{}
-      \name{author}{3}{}{%
-        {{hash=558c08870d21f7acad878d94e125a377}{%
-           family={Friston},
-           familyi={F\bibinitperiod},
-           given={Karl\bibnamedelima J.},
-           giveni={K\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
-        {{hash=e8c32a428244daba919a10eb36879a72}{%
-           family={Harrison},
-           familyi={H\bibinitperiod},
-           given={Lee},
-           giveni={L\bibinitperiod}}}%
-        {{hash=efc1a0a2a37a32eeb2983584039acbaf}{%
-           family={Penny},
-           familyi={P\bibinitperiod},
-           given={Will},
-           giveni={W\bibinitperiod}}}%
-      }
-      \strng{namehash}{fdda458a76a3895824f02fbeb7a67704}
-      \strng{fullhash}{fdda458a76a3895824f02fbeb7a67704}
-      \strng{fullhashraw}{fdda458a76a3895824f02fbeb7a67704}
-      \strng{bibnamehash}{fdda458a76a3895824f02fbeb7a67704}
-      \strng{authorbibnamehash}{fdda458a76a3895824f02fbeb7a67704}
-      \strng{authornamehash}{fdda458a76a3895824f02fbeb7a67704}
-      \strng{authorfullhash}{fdda458a76a3895824f02fbeb7a67704}
-      \strng{authorfullhashraw}{fdda458a76a3895824f02fbeb7a67704}
-      \field{sortinit}{2}
-      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{journaltitle}{NeuroImage}
-      \field{number}{4}
-      \field{title}{Dynamic Causal Modelling}
-      \field{volume}{19}
-      \field{year}{2003}
-      \field{pages}{1273\bibrangedash 1302}
-      \range{pages}{30}
-      \verb{doi}
-      \verb 10.1016/S1053-8119(03)00202-7
-      \endverb
-    \endentry
     \entry{Widmann2015}{article}{}{}
       \name{author}{3}{}{%
         {{hash=0767a6904a15a94622a92fa6ed317db7}{%
@@ -184,8 +143,8 @@
       \strng{authornamehash}{f0a3356907b61139680274c3dbf67bc6}
       \strng{authorfullhash}{f0a3356907b61139680274c3dbf67bc6}
       \strng{authorfullhashraw}{f0a3356907b61139680274c3dbf67bc6}
-      \field{sortinit}{3}
-      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Journal of Neuroscience Methods}
@@ -219,8 +178,8 @@
       \strng{authornamehash}{5ca383125b65b015cb46067f1150f462}
       \strng{authorfullhash}{5ca383125b65b015cb46067f1150f462}
       \strng{authorfullhashraw}{5ca383125b65b015cb46067f1150f462}
-      \field{sortinit}{4}
-      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Technometrics}
@@ -230,6 +189,47 @@
       \field{year}{1970}
       \field{pages}{55\bibrangedash 67}
       \range{pages}{13}
+    \endentry
+    \entry{Friston2003}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=558c08870d21f7acad878d94e125a377}{%
+           family={Friston},
+           familyi={F\bibinitperiod},
+           given={Karl\bibnamedelima J.},
+           giveni={K\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=e8c32a428244daba919a10eb36879a72}{%
+           family={Harrison},
+           familyi={H\bibinitperiod},
+           given={Lee},
+           giveni={L\bibinitperiod}}}%
+        {{hash=efc1a0a2a37a32eeb2983584039acbaf}{%
+           family={Penny},
+           familyi={P\bibinitperiod},
+           given={Will},
+           giveni={W\bibinitperiod}}}%
+      }
+      \strng{namehash}{fdda458a76a3895824f02fbeb7a67704}
+      \strng{fullhash}{fdda458a76a3895824f02fbeb7a67704}
+      \strng{fullhashraw}{fdda458a76a3895824f02fbeb7a67704}
+      \strng{bibnamehash}{fdda458a76a3895824f02fbeb7a67704}
+      \strng{authorbibnamehash}{fdda458a76a3895824f02fbeb7a67704}
+      \strng{authornamehash}{fdda458a76a3895824f02fbeb7a67704}
+      \strng{authorfullhash}{fdda458a76a3895824f02fbeb7a67704}
+      \strng{authorfullhashraw}{fdda458a76a3895824f02fbeb7a67704}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{NeuroImage}
+      \field{number}{4}
+      \field{title}{Dynamic Causal Modelling}
+      \field{volume}{19}
+      \field{year}{2003}
+      \field{pages}{1273\bibrangedash 1302}
+      \range{pages}{30}
+      \verb{doi}
+      \verb 10.1016/S1053-8119(03)00202-7
+      \endverb
     \endentry
     \entry{Delorme2004}{article}{}{}
       \name{author}{2}{}{%
@@ -252,8 +252,8 @@
       \strng{authornamehash}{501d9fd2e50eac9cb3a0a3ff1fb36e48}
       \strng{authorfullhash}{501d9fd2e50eac9cb3a0a3ff1fb36e48}
       \strng{authorfullhashraw}{501d9fd2e50eac9cb3a0a3ff1fb36e48}
-      \field{sortinit}{6}
-      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Journal of Neuroscience Methods}
@@ -291,8 +291,8 @@
       \strng{authornamehash}{5c03685c9f7f37796bba48432d40df61}
       \strng{authorfullhash}{5c03685c9f7f37796bba48432d40df61}
       \strng{authorfullhashraw}{5c03685c9f7f37796bba48432d40df61}
-      \field{sortinit}{8}
-      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{title}{An Introduction to the Bootstrap}
