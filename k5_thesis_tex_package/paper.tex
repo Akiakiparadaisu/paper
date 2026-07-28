@@ -54,14 +54,25 @@
   pages   = {9--21},
   doi     = {10.1016/j.jneumeth.2003.10.009}
 }
-@article{Hoerl1970,
-  author  = {Hoerl, Arthur E. and Kennard, Robert W.},
-  title   = {Ridge Regression: Biased Estimation for Nonorthogonal Problems},
-  journal = {Technometrics},
-  year    = {1970},
-  volume  = {12},
+@article{Zou2005,
+  author  = {Zou, Hui and Hastie, Trevor},
+  title   = {Regularization and Variable Selection via the Elastic Net},
+  journal = {Journal of the Royal Statistical Society: Series B},
+  year    = {2005},
+  volume  = {67},
+  number  = {2},
+  pages   = {301--320},
+  doi     = {10.1111/j.1467-9868.2005.00503.x}
+}
+@article{Boyd2011,
+  author  = {Boyd, Stephen and Parikh, Neal and Chu, Eric and Peleato, Borja and Eckstein, Jonathan},
+  title   = {Distributed Optimization and Statistical Learning via the Alternating Direction Method of Multipliers},
+  journal = {Foundations and Trends in Machine Learning},
+  year    = {2011},
+  volume  = {3},
   number  = {1},
-  pages   = {55--67}
+  pages   = {1--122},
+  doi     = {10.1561/2200000016}
 }
 @book{Efron1993,
   author    = {Efron, Bradley and Tibshirani, Robert J.},
@@ -108,7 +119,7 @@
 \DeclareMathOperator{\SoftThreshold}{SoftThreshold}
 
 \title{文字刺激における意味処理の脳波解析：\\
-SVD交互最適化SCAと離散時間モデルによる潜在因子間相互作用の探索}
+SCAと離散時間モデルによる潜在因子間相互作用}
 \author{Tanaka Akito}
 \date{July 16, 2026}
 
@@ -133,7 +144,7 @@ SCAでは標準化EEG行列$\mat{X}$を空間重み$\mat{M}$と潜在因子時�
 \qquad
 \vect{F}_{n+h}-\vect{F}_n=\mat{C}_h\vect{F}_n+\vect{c}+\vect{\xi}_n
 \end{equation*}
-とし，$h=\SI{20}{ms}$（20サンプル）のリッジ回帰で$\mat{B}_h$と変化行列$\mat{C}_h$を推定した。
+とし，$h=\SI{20}{ms}$（20サンプル）のElastic~Net正則化（ADMM）で$\mat{B}_h$と変化行列$\mat{C}_h$を推定した。
 条件差は$\Delta\mat{C}=\mat{C}_{\mathrm{known}}-\mat{C}_{\mathrm{pseudo}}$で評価した。
 $\Delta\mat{C}$では自己ループ（とくにF5）やF4$\to$Delta~F1，F1$\to$Delta~F5などに差がみられ，
 意味処理の条件差を潜在因子ネットワークの再編成として探索的に記述できる可能性が示された。
@@ -142,25 +153,25 @@ $\Delta\mat{C}$では自己ループ（とくにF5）やF4$\to$Delta~F1，F1$\to
 \noindent\textbf{Keywords:} EEG, ERP, semantic processing, pseudoword, sparse component analysis, SVD, discrete-time model, effective connectivity
 
 \section{背景}
-我々の最終的な目的は，幼児の言語理解の定量化である。定量化を実現したのに、保育の質を上げることを志ている。
-まず、成人を対象として言語の意味処理に着目し、「知っている / 意味がわかる」までに、
-どのような神経活動が、どのような時間的順序で生じるのかを明らかにすることを目指す．
+我々の最終的な目的は，幼児の言語理解度の定量化である。ヒトの幼児期の言語理解度を定量化することで、保育の質を上げることを志向している.
+幼児を対象とした実験は、被験者を集めたり、実験設計が困難であるため、まずは、成人を対象として実験をする.
+「知っている / 意味がわかる」といった反応が生じるまでに、どのような神経活動が、どのような時間的順序で生じるのかを明らかにすることを目指す．
 すなわち、「知っている・わかる」という認識を支える神経活動の一端を明らかにすることが、本研究の目的である。
 
 意味処理は，事象関連電位（event-related potential; ERP），とくにN400成分として評価されることが多い\cite{Kutas1980,Kutas2011,Luck2014}。
-既知語と擬似語の対比は，語彙・意味アクセスの有無を比較する標準的な枠組みである。
-一方，頭皮表面で計測される電極波形は、単一の神経活動ではなくて、複数の神経活動が混然一体となっている。
-ERPは，多数の試行を平均することでノイズを減らせますが，試行ごとに異なる反応の強さも平均化される。
-そのため，毎回全く同じ時刻・同じ経路で進むとは限らないような変動は捉えにくい。
+既知語（known）と擬似語（pseudo）の対比は，語彙・意味アクセスの有無を比較するのに、標準的な枠組みである．
+一方，頭皮表面で計測される電極波形は、単一の神経活動ではなくて、複数の神経活動が混然となっている．
+よって、ERPでは，多数の試行をエポックとして切り出し、平均化することでノイズを減らせるが，試行ごとに異なる反応の強さも平均化される．
+そのため，毎試行全く同じ時刻・同じ経路で進むとは限らないような変動は捉えにくい．
 
-本研究では，複数電極で観測された脳波を少数の潜在因子に分解し，
-各潜在因子が時間とともにどのように変化するか，さらに，ある時点の潜在因子が次時点における潜在因子にどのように寄与するかをモデル化する．
-具体的には，既知語（known）および擬似語（pseudo）の各条件で、潜在因子間の時間発展を表す遷移行列を推定し，その行列要素を比較する．
+本研究では，複数電極で計測された脳波を少数の潜在因子に分解し，各潜在因子が時間とともにどのように変化するか，
+さらに，ある時点の潜在因子が次の時点における潜在因子にどのように寄与するかをモデル化する．
+具体的には，離散時間モデルを各条件に適用し，状態遷移行列を最適化により推定して比較する．
 これにより，単一の電極や特定の時間帯における振幅差だけでなく，意味アクセスの有無によって，潜在的な神経過程間の情報伝達構造がどのように変化するかを明らかにすることを目的とする．
 
 \section{方法}
 
-\subsection{被験者とデータ}
+\subsection{被験者と脳波計}
 被験者は、健康な成人4名（男性2名・女性2名・20代--40代）である．
 脳波計は、Altaireという製品を利用している．電極はFp1, Fp2, Fz, T7, T8, Pz, O1, O2の8点で、サンプリング周波数は\SI{1000}{Hz}である．
 
@@ -171,7 +182,7 @@ ERPは，多数の試行を平均することでノイズを減らせますが�
 \label{fig:trials}
 \end{figure}
 
-\subsection{前処理とエポック}
+\subsection{データの前処理}
 記録した脳波に対して、\SI{50}{Hz}ノッチおよび\SI{0.5}{Hz}--\SI{30}{Hz}バンドパスを双方向に適用した\cite{Widmann2015}。
 意味確定マーカー（\texttt{meaning\_lock\_known} / \texttt{meaning\_lock\_pseudo}）を\SI{0}{ms}とし，
 \SI{-200}{ms}--\SI{1000}{ms}のエポックを切り出した．
@@ -186,9 +197,9 @@ ERPは，多数の試行を平均することでノイズを減らせますが�
 \label{fig:trials}
 \end{figure}
 
-\subsection{記号の導入}
+\subsection{記号の定義}
 以降のデータ分析の説明を進めるにあたり、記号を導入する。
-表\ref{tab:notation}に主要記号をまとめる。図中の表記との対応も示す。
+表\ref{tab:notation}に主要記号を整理する．
 
 \begin{table}[H]
 \centering
@@ -206,7 +217,8 @@ $\mat{B}_h$ & $h$サンプル後の状態予測行列  \\
 $\mat{C}_h$ & $h$サンプル後までの変化行列  \\
 $\Delta F_i$ & 因子$i$の変化量$F_i[n+h]-F_i[n]$  \\
 $K$ & SCA因子数  \\
-$\lambda$ & 疎性係数  \\
+$\lambda$ & SCAの疎性係数  \\
+$\lambda_1$, $\lambda_2$ & 離散時間モデルのElastic~Net係数  \\
 known / pseudo & 既知語 / 擬似語条件  \\
 \bottomrule
 \end{tabular}
@@ -256,7 +268,6 @@ $\mat{M}^\top\mat{X}=\mat{U}\mat{\Sigma}\mat{V}^\top$の特異値分解（Singul
 \end{equation}
 で厳密に制約を満たす。$\mat{M}$と$\mat{S}$を交互に更新し，目的関数の相対変化が閾値以下で更新を停止する。
 
-$K$と$\lambda$は格子探索で評価した（図\ref{fig:kelbow}）。
 図の横軸は「Number of SCA factors $K$」は因子数であり，縦軸「Reconstruction MSE」は，再構成誤差であり，元の標準化EEGデータ$\mat{X}$と，
 SCAによる再構成値$\mat{M}\mat{S}$との差に基づき，
 \begin{equation}
@@ -267,7 +278,7 @@ SCAによる再構成値$\mat{M}\mat{S}$との差に基づき，
 \mat{X}-\mat{M}\mat{S}
 \right\|_F^2
 \end{equation}
-として算出した．
+として算出した．$K$と$\lambda$の関係を表す図（図\ref{fig:kelbow}）を以下に示す．
 
 \begin{figure}[H]
 \centering
@@ -277,11 +288,10 @@ SCAによる再構成値$\mat{M}\mat{S}$との差に基づき，
 \end{figure}
 
 主解析は$K=5$，$\lambda=0.05$（再構成$R^2=0.824$，疎性0.525）とした。
-$K=5$は，$K=4$からの改善が十分で$K=6$ほど複雑な解釈を必要としないためである。
+モデルの表現力と解釈可能性の間の妥協点として$K=5$を選択した。
 
 \subsection{離散時間モデル}
-SCAにより得られた潜在因子時系列を
-$\mat{S}\in\mathbb{R}^{K\times N}$とする．
+SCAにより得られた潜在因子時系列を$\mat{S}\in\mathbb{R}^{K\times N}$とする．
 ここで，$K$は因子数，$N=RT$は全試行を連結した総時点数，
 $R$は試行数，$T$は1試行当たりの時点数である．
 
@@ -299,8 +309,8 @@ $R$は試行数，$T$は1試行当たりの時点数である．
 \end{equation}
 と定義した．
 
-試行境界をまたがないよう，各試行内で現在時点$n$と
-$h$サンプル後の時点$n+h$を対応づけた．
+数値微分は用いず，試行境界をまたがないよう各試行内で
+現在時点$n$と$h$サンプル後の時点$n+h$を対応づけた．
 主解析では$h=\SI{20}{ms}$（20サンプル）とし，
 \begin{align}
 \vect{F}_{r,n+h}
@@ -316,9 +326,29 @@ $h$サンプル後の時点$n+h$を対応づけた．
 +\vect{\xi}_{r,n}
 \label{eq:C}
 \end{align}
-を多変量リッジ回帰により推定した
-\cite{Hoerl1970}．
-リッジ係数は$10^{-2}$とし，切片項は正則化しなかった．
+により，将来状態および変化量を現在の潜在状態から線形予測した．
+
+係数行列$\mat{B}_h$，$\mat{C}_h$は，要素ごとの$\ell_1$正則化と
+$\ell_2$正則化を組み合わせたElastic~Netにより推定した
+\cite{Zou2005}．
+時点$n$の因子ベクトルを行として並べた設計行列を$\mat{X}_{\mathrm{now}}\in\mathbb{R}^{P\times K}$，
+対応する将来状態（または変化量）を並べた目的変数を$\mat{Y}\in\mathbb{R}^{P\times K}$とする．
+係数行列$\mat{A}\in\{\mat{B}_h,\mat{C}_h\}$に対して
+\begin{equation}
+\min_{\mat{A}}
+\frac{1}{2P}\lVert\mat{Y}-\mat{X}_{\mathrm{now}}\mat{A}^\top\rVert_F^2
++\lambda_1\lVert\mat{A}\rVert_1
++\frac{\lambda_2}{2}\lVert\mat{A}\rVert_F^2
+\label{eq:elasticnet}
+\end{equation}
+を解いた．
+ここで$P$は試行内で構成した$(n,\,n+h)$ペアの総数である．
+主解析では$\lambda_1=10^{-3}$，$\lambda_2=10^{-2}$とした．
+切片項は中心化により復元し，正則化しなかった．
+最適化には変数分離に基づくADMM（Alternating Direction Method of Multipliers）を用い
+\cite{Boyd2011}，
+拡張ラグランジュ罰則係数は$\rho=1$，
+収束判定は絶対許容誤差$10^{-6}$および相対許容誤差$10^{-5}$とした．
 
 ここで，
 $\mat{B}_h\in\mathbb{R}^{K\times K}$は，
@@ -372,10 +402,9 @@ SCAによって得られた潜在空間における
 \end{figure}
 
 \subsection{SCA空間重みと因子時系列}
-図\ref{fig:heatmap}にSCA component weights（空間重み$\mat{M}$）を示す。
+図\ref{fig:heatmap}にSCA空間重み$\mat{M}$を示す。
 行は電極，列はFactor~1--5，色はWeightである。
-Factor~1はO1/Pz/O2に強い負の重み，Factor~2はFp1/Fp2に強い正の重み，
-Factor~3はT8，Factor~5はT7にほぼ単極の重みをもつ（図\ref{fig:topo}；色バーは共通スケールのWeight）。
+各因子のセンサ空間マップを図\ref{fig:topo}に示す（色バーは全因子共通の対称スケール）。
 これらはセンサ空間の潜在成分であり，皮質ソースそのものではない\cite{Delorme2004}。
 
 \begin{figure}[H]
@@ -385,39 +414,88 @@ Factor~3はT8，Factor~5はT7にほぼ単極の重みをもつ（図\ref{fig:top
 \label{fig:heatmap}
 \end{figure}
 
+Factor~1は後頭・頭頂優位の負重みで，O1（$-0.791$），Pz（$-0.744$），O2（$-0.570$）が大きかった。
+Factor~2は前頭優位の正重みで，Fp1（$+0.815$），Fp2（$+0.796$），Fz（$+0.488$）が寄与した。
+Factor~3はT8（$-0.887$）にほぼ単極の負重みをもち，他電極はほぼ0であった。
+Factor~4はO2（$+0.652$）の正重みとFz（$-0.486$）の負重みが共存する対極的な分布を示した。
+Factor~5はT7（$+0.837$）にほぼ単極の正重みをもち，他電極の寄与は小さかった。
+
 \begin{figure}[H]
 \centering
-\begin{minipage}{0.48\linewidth}
+\begin{minipage}{0.32\linewidth}
 \centering
 \includegraphics[width=\linewidth]{Fig04_Topomap_Factor1.png}
 \end{minipage}\hfill
-\begin{minipage}{0.48\linewidth}
+\begin{minipage}{0.32\linewidth}
+\centering
+\includegraphics[width=\linewidth]{Fig04_Topomap_Factor2.png}
+\end{minipage}\hfill
+\begin{minipage}{0.32\linewidth}
+\centering
+\includegraphics[width=\linewidth]{Fig04_Topomap_Factor3.png}
+\end{minipage}\\[0.6em]
+\begin{minipage}{0.68\linewidth}
+\centering
+\begin{minipage}{0.47\linewidth}
+\centering
+\includegraphics[width=\linewidth]{Fig04_Topomap_Factor4.png}
+\end{minipage}\hfill
+\begin{minipage}{0.47\linewidth}
 \centering
 \includegraphics[width=\linewidth]{Fig04_Topomap_Factor5.png}
 \end{minipage}
-\caption{SCAセンサ空間マップ（Factor~1，Factor~5）}
+\end{minipage}
+\caption{SCAセンサ空間マップ（Factor~1--5）}
 \label{fig:topo}
 \end{figure}
 
-条件平均の因子時系列（図\ref{fig:factor}）では，Factor~1などにknown/pseudo差がみられた。
-横軸はTime from stimulus onset [s]，縦軸はLatent factor amplitudeである。
-凡例の$n$は受理試行数（known: $n=81$，pseudo: $n=76$）である。
+条件平均の因子時系列を図\ref{fig:factor}に示す。
+横軸は刺激 onset からの時間，縦軸は潜在因子振幅である。
+青がknown（$n=81$），橙がpseudo（$n=76$），網掛けは試行間のばらつきである。
+
+Factor~1では，刺激後早期に両条件とも負方向へ振れたのち，knownは約\SI{0.3}{s}付近で正のピークをとり，
+pseudoはより遅い時間帯で正側へ立ち上がる傾向がみられた。
+Factor~2では両条件とも類似した推移を示し，約\SI{0.6}{s}以降に共通して負方向の偏位が生じた。
+Factor~3では刺激後早期は両条件とも正側へ応答したが，約\SI{0.4}{s}以降にpseudoが持続的な負偏位を示し，
+knownは基線付近にとどまる差が観察された。
+Factor~4ではknownが約\SI{0.25}{s}付近で正のピークを示す一方，pseudoの立ち上がりは遅れ，
+後半で両条件の軌跡が再び分かれた。
+Factor~5では両条件とも基線付近で振動的に推移し，条件差は他因子に比べて小さかった。
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.72\linewidth]{Fig05_Factor1_condition_timecourse.png}
-\caption{条件平均のSCA時系列（Factor~1）}
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{Fig05_Factor1_condition_timecourse.png}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{Fig05_Factor2_condition_timecourse.png}
+\end{minipage}\\[0.6em]
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{Fig05_Factor3_condition_timecourse.png}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{Fig05_Factor4_condition_timecourse.png}
+\end{minipage}\\[0.6em]
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{Fig05_Factor5_condition_timecourse.png}
+\end{minipage}
+\caption{条件平均のSCA時系列（Factor~1--5）}
 \label{fig:factor}
 \end{figure}
 
-再構成例（図\ref{fig:recon}）では，Original standardized EEGとSCA reconstructionが概ね一致した。
+% 再構成例（図\ref{fig:recon}）では，Original standardized EEGとSCA reconstructionが概ね一致した。
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.72\linewidth]{Fig08_reconstruction_Fz_SVD.png}
-\caption{Fzにおける標準化EEGとSCA再構成}
-\label{fig:recon}
-\end{figure}
+% \begin{figure}[H]
+% \centering
+% \includegraphics[width=0.72\linewidth]{Fig08_reconstruction_Fz_SVD.png}
+% \caption{Fzにおける標準化EEGとSCA再構成}
+% \label{fig:recon}
+% \end{figure}
 
 \subsection{変化行列Cとネットワーク}
 全条件まとめのChange matrix C（図\ref{fig:Call}）では，対角（自己ループ）が負で大きく，
@@ -433,13 +511,27 @@ Factor~3はT8，Factor~5はT7にほぼ単極の重みをもつ（図\ref{fig:top
 \label{fig:Call}
 \end{figure}
 
-条件別$\mat{C}$の差$\Delta\mat{C}$（図\ref{fig:Cdiff}）では，
+条件別に推定した$\mat{C}$を図\ref{fig:Ccond}に示す。
+両条件とも対角成分は負で，とくにknownではF5$\to$Delta~F5（$-0.25$）および
+F1$\to$Delta~F1（$-0.23$）が大きかった。
+条件差$\Delta\mat{C}$（図\ref{fig:Cdiff}）では，
 絶対値上位にF5$\to$Delta~F5（$-0.074$），F4$\to$Delta~F1（$-0.047$），
 F1$\to$Delta~F5（$-0.032$）などが含まれた。
 正はknownで大きい係数，負はknownで小さい係数を表す。
-最終ネットワーク（図\ref{fig:network}）でも，Known/Pseudoで自己ループ強度が異なり，
-Known$-$pseudoパネルではF5，F2の自己ループおよびF4$\to$F1，F1$\to$F5の差が可視化された。
-単条件では赤が正係数・青が負係数，差分では赤がknownで大きい・青がknownで小さい。
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{Fig10_C_known.png}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{Fig10_C_pseudo.png}
+\end{minipage}
+\caption{条件別の変化行列$\mat{C}$（known，pseudo）}
+\label{fig:Ccond}
+\end{figure}
 
 \begin{figure}[H]
 \centering
@@ -448,6 +540,10 @@ Known$-$pseudoパネルではF5，F2の自己ループおよびF4$\to$F1，F1$\t
 \label{fig:Cdiff}
 \end{figure}
 
+最終ネットワーク（図\ref{fig:network}）でも，Known/Pseudoで自己ループ強度が異なり，
+Known$-$pseudoパネルではF5，F2の自己ループおよびF4$\to$F1，F1$\to$F5の差が可視化された。
+単条件では赤が正係数・青が負係数，差分では赤がknownで大きい・青がknownで小さい。
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.98\linewidth]{Fig12_Final_networks_known_pseudo_difference.png}
@@ -455,8 +551,63 @@ Known$-$pseudoパネルではF5，F2の自己ループおよびF4$\to$F1，F1$\t
 \label{fig:network}
 \end{figure}
 
-時間窓別（0--300，300--500，500--800，800--1000~ms）の$\mat{C}$でも窓ごとに差のパターンが変化したが，
-変化量の平均$R^2$はいずれも低く，補助的な探索結果として位置づける。
+さらに，全区間を4つの時間窓（0--300，300--500，500--800，800--1000~ms）に分割し，
+各窓で$\mat{C}$を再推定した。
+変化量の平均$R^2$はいずれも約0.06--0.10と低く，補助的な探索結果として位置づける。
+図\ref{fig:tw_known}--\ref{fig:tw_diff}に時間窓別ネットワークを示す。
+条件差（図\ref{fig:tw_diff}）では，窓ごとに差のパターンが変化した。
+300--500~msではF5の自己ループ差（$-0.146$）およびF2$\to$F1（$-0.119$）が大きく，
+500~ms以降はF1およびF5を起点とする負の差が多く現れた。
+各時間窓におけるknown・pseudo・差分の3パネル比較を図\ref{fig:tw_w1}--\ref{fig:tw_w4}に示す。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{Fig13A_TimeWindow_networks_known.png}
+\caption{時間窓別ネットワーク（Known）}
+\label{fig:tw_known}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{Fig13B_TimeWindow_networks_pseudo.png}
+\caption{時間窓別ネットワーク（Pseudo）}
+\label{fig:tw_pseudo}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{Fig13C_TimeWindow_networks_known_minus_pseudo.png}
+\caption{時間窓別ネットワークの条件差（Known $-$ pseudo）}
+\label{fig:tw_diff}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{Fig14_W1_000_300ms_networks_known_pseudo_difference.png}
+\caption{時間窓別ネットワーク（0--300~ms：Known，Pseudo，Known$-$pseudo）}
+\label{fig:tw_w1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{Fig14_W2_300_500ms_networks_known_pseudo_difference.png}
+\caption{時間窓別ネットワーク（300--500~ms：Known，Pseudo，Known$-$pseudo）}
+\label{fig:tw_w2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{Fig14_W3_500_800ms_networks_known_pseudo_difference.png}
+\caption{時間窓別ネットワーク（500--800~ms：Known，Pseudo，Known$-$pseudo）}
+\label{fig:tw_w3}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{Fig14_W4_800_1000ms_networks_known_pseudo_difference.png}
+\caption{時間窓別ネットワーク（800--1000~ms：Known，Pseudo，Known$-$pseudo）}
+\label{fig:tw_w4}
+\end{figure}
 
 \section{考察}
 SCAにより，後頭・頭頂優位のFactor~1と側頭優位のFactor~3/5が分離したことは，

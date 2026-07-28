@@ -157,38 +157,92 @@
       \verb 10.1016/j.jneumeth.2014.08.002
       \endverb
     \endentry
-    \entry{Hoerl1970}{article}{}{}
+    \entry{Zou2005}{article}{}{}
       \name{author}{2}{}{%
-        {{hash=073bf156684ab93b481fb9a5dd6a82c7}{%
-           family={Hoerl},
+        {{hash=f15b129e88b4820c7ed982265e79986b}{%
+           family={Zou},
+           familyi={Z\bibinitperiod},
+           given={Hui},
+           giveni={H\bibinitperiod}}}%
+        {{hash=0cb8fe4210baa81c4b0e67913b4d2768}{%
+           family={Hastie},
            familyi={H\bibinitperiod},
-           given={Arthur\bibnamedelima E.},
-           giveni={A\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
-        {{hash=39f4e06a9e51f345e243e2b24175e7e4}{%
-           family={Kennard},
-           familyi={K\bibinitperiod},
-           given={Robert\bibnamedelima W.},
-           giveni={R\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+           given={Trevor},
+           giveni={T\bibinitperiod}}}%
       }
-      \strng{namehash}{5ca383125b65b015cb46067f1150f462}
-      \strng{fullhash}{5ca383125b65b015cb46067f1150f462}
-      \strng{fullhashraw}{5ca383125b65b015cb46067f1150f462}
-      \strng{bibnamehash}{5ca383125b65b015cb46067f1150f462}
-      \strng{authorbibnamehash}{5ca383125b65b015cb46067f1150f462}
-      \strng{authornamehash}{5ca383125b65b015cb46067f1150f462}
-      \strng{authorfullhash}{5ca383125b65b015cb46067f1150f462}
-      \strng{authorfullhashraw}{5ca383125b65b015cb46067f1150f462}
+      \strng{namehash}{c346171da05683239c65d0053413406e}
+      \strng{fullhash}{c346171da05683239c65d0053413406e}
+      \strng{fullhashraw}{c346171da05683239c65d0053413406e}
+      \strng{bibnamehash}{c346171da05683239c65d0053413406e}
+      \strng{authorbibnamehash}{c346171da05683239c65d0053413406e}
+      \strng{authornamehash}{c346171da05683239c65d0053413406e}
+      \strng{authorfullhash}{c346171da05683239c65d0053413406e}
+      \strng{authorfullhashraw}{c346171da05683239c65d0053413406e}
       \field{sortinit}{3}
       \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{Technometrics}
+      \field{journaltitle}{Journal of the Royal Statistical Society: Series B}
+      \field{number}{2}
+      \field{title}{Regularization and Variable Selection via the Elastic Net}
+      \field{volume}{67}
+      \field{year}{2005}
+      \field{pages}{301\bibrangedash 320}
+      \range{pages}{20}
+      \verb{doi}
+      \verb 10.1111/j.1467-9868.2005.00503.x
+      \endverb
+    \endentry
+    \entry{Boyd2011}{article}{}{}
+      \name{author}{5}{}{%
+        {{hash=ec94d94cc487dd71939a90cbeaaf47d0}{%
+           family={Boyd},
+           familyi={B\bibinitperiod},
+           given={Stephen},
+           giveni={S\bibinitperiod}}}%
+        {{hash=2e1b520f90d2b5de02de6cf5f9896399}{%
+           family={Parikh},
+           familyi={P\bibinitperiod},
+           given={Neal},
+           giveni={N\bibinitperiod}}}%
+        {{hash=a9b44e6e637f2b45f96e1c9c60803c93}{%
+           family={Chu},
+           familyi={C\bibinitperiod},
+           given={Eric},
+           giveni={E\bibinitperiod}}}%
+        {{hash=bc21df4b6c3255996b02e140a1419ecf}{%
+           family={Peleato},
+           familyi={P\bibinitperiod},
+           given={Borja},
+           giveni={B\bibinitperiod}}}%
+        {{hash=f98eab9d67187905cc9b153a02f0b3f4}{%
+           family={Eckstein},
+           familyi={E\bibinitperiod},
+           given={Jonathan},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{60ec9bf707fa51b002fec03e755dd98d}
+      \strng{fullhash}{0ed62155139f29aa99cdd8d945a2291b}
+      \strng{fullhashraw}{0ed62155139f29aa99cdd8d945a2291b}
+      \strng{bibnamehash}{0ed62155139f29aa99cdd8d945a2291b}
+      \strng{authorbibnamehash}{0ed62155139f29aa99cdd8d945a2291b}
+      \strng{authornamehash}{60ec9bf707fa51b002fec03e755dd98d}
+      \strng{authorfullhash}{0ed62155139f29aa99cdd8d945a2291b}
+      \strng{authorfullhashraw}{0ed62155139f29aa99cdd8d945a2291b}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Foundations and Trends in Machine Learning}
       \field{number}{1}
-      \field{title}{Ridge Regression: Biased Estimation for Nonorthogonal Problems}
-      \field{volume}{12}
-      \field{year}{1970}
-      \field{pages}{55\bibrangedash 67}
-      \range{pages}{13}
+      \field{title}{Distributed Optimization and Statistical Learning via the Alternating Direction Method of Multipliers}
+      \field{volume}{3}
+      \field{year}{2011}
+      \field{pages}{1\bibrangedash 122}
+      \range{pages}{122}
+      \verb{doi}
+      \verb 10.1561/2200000016
+      \endverb
     \endentry
     \entry{Friston2003}{article}{}{}
       \name{author}{3}{}{%
@@ -216,8 +270,8 @@
       \strng{authornamehash}{fdda458a76a3895824f02fbeb7a67704}
       \strng{authorfullhash}{fdda458a76a3895824f02fbeb7a67704}
       \strng{authorfullhashraw}{fdda458a76a3895824f02fbeb7a67704}
-      \field{sortinit}{4}
-      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{NeuroImage}
@@ -252,8 +306,8 @@
       \strng{authornamehash}{501d9fd2e50eac9cb3a0a3ff1fb36e48}
       \strng{authorfullhash}{501d9fd2e50eac9cb3a0a3ff1fb36e48}
       \strng{authorfullhashraw}{501d9fd2e50eac9cb3a0a3ff1fb36e48}
-      \field{sortinit}{5}
-      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Journal of Neuroscience Methods}
@@ -291,8 +345,8 @@
       \strng{authornamehash}{5c03685c9f7f37796bba48432d40df61}
       \strng{authorfullhash}{5c03685c9f7f37796bba48432d40df61}
       \strng{authorfullhashraw}{5c03685c9f7f37796bba48432d40df61}
-      \field{sortinit}{7}
-      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{title}{An Introduction to the Bootstrap}

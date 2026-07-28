@@ -13,63 +13,81 @@
 \abx@aux@cite{0}{Widmann2015}
 \abx@aux@segm{0}{0}{Widmann2015}
 \@writefile{toc}{\contentsline {section}{\numberline {2}方法}{2}{section.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}被験者とデータ}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}被験者と脳波計}{2}{subsection.2.1}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces 脳波計　Altaire}}{2}{figure.caption.1}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
 \newlabel{fig:trials}{{1}{2}{脳波計　Altaire}{figure.caption.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}前処理とエポック}{2}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}データの前処理}{2}{subsection.2.2}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces 条件別の受理試行数}}{3}{figure.caption.2}\protected@file@percent }
 \newlabel{fig:trials}{{2}{3}{条件別の受理試行数}{figure.caption.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}記号の導入}{3}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}記号の定義}{3}{subsection.2.3}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces 主要記号と図中表記の対応}}{3}{table.caption.3}\protected@file@percent }
 \newlabel{tab:notation}{{1}{3}{主要記号と図中表記の対応}{table.caption.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.4}SCA（Sparse Component Analysis）}{3}{subsection.2.4}\protected@file@percent }
 \newlabel{eq:sca}{{1}{3}{SCA（Sparse Component Analysis）}{equation.1}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces MSEと因子数$K$の関係（$\lambda =0.05$）}}{4}{figure.caption.4}\protected@file@percent }
 \newlabel{fig:kelbow}{{3}{4}{MSEと因子数$K$の関係（$\lambda =0.05$）}{figure.caption.4}{}}
-\abx@aux@cite{0}{Hoerl1970}
-\abx@aux@segm{0}{0}{Hoerl1970}
+\abx@aux@cite{0}{Zou2005}
+\abx@aux@segm{0}{0}{Zou2005}
+\abx@aux@cite{0}{Boyd2011}
+\abx@aux@segm{0}{0}{Boyd2011}
 \abx@aux@cite{0}{Friston2003}
 \abx@aux@segm{0}{0}{Friston2003}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.5}離散時間モデル}{5}{subsection.2.5}\protected@file@percent }
 \newlabel{eq:B}{{7}{5}{離散時間モデル}{equation.7}{}}
 \newlabel{eq:C}{{8}{5}{離散時間モデル}{equation.8}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3}結果}{5}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}ERP}{5}{subsection.3.1}\protected@file@percent }
+\newlabel{eq:elasticnet}{{9}{5}{離散時間モデル}{equation.9}{}}
 \abx@aux@cite{0}{Delorme2004}
 \abx@aux@segm{0}{0}{Delorme2004}
+\@writefile{toc}{\contentsline {section}{\numberline {3}結果}{6}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}ERP}{6}{subsection.3.1}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces 条件平均ERP（Fz，Pz）}}{6}{figure.caption.5}\protected@file@percent }
 \newlabel{fig:erp}{{4}{6}{条件平均ERP（Fz，Pz）}{figure.caption.5}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}SCA空間重みと因子時系列}{6}{subsection.3.2}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces SCA空間重み（SCA component weights）}}{6}{figure.caption.6}\protected@file@percent }
 \newlabel{fig:heatmap}{{5}{6}{SCA空間重み（SCA component weights）}{figure.caption.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces SCAセンサ空間マップ（Factor~1，Factor~5）}}{7}{figure.caption.7}\protected@file@percent }
-\newlabel{fig:topo}{{6}{7}{SCAセンサ空間マップ（Factor~1，Factor~5）}{figure.caption.7}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces 条件平均のSCA時系列（Factor~1）}}{7}{figure.caption.8}\protected@file@percent }
-\newlabel{fig:factor}{{7}{7}{条件平均のSCA時系列（Factor~1）}{figure.caption.8}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Fzにおける標準化EEGとSCA再構成}}{8}{figure.caption.9}\protected@file@percent }
-\newlabel{fig:recon}{{8}{8}{Fzにおける標準化EEGとSCA再構成}{figure.caption.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces SCAセンサ空間マップ（Factor~1--5）}}{7}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:topo}{{6}{7}{SCAセンサ空間マップ（Factor~1--5）}{figure.caption.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces 条件平均のSCA時系列（Factor~1--5）}}{8}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:factor}{{7}{8}{条件平均のSCA時系列（Factor~1--5）}{figure.caption.8}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.3}変化行列Cとネットワーク}{8}{subsection.3.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces 変化行列$\bm  {C}$（全条件）}}{8}{figure.caption.10}\protected@file@percent }
-\newlabel{fig:Call}{{9}{8}{変化行列$\mat {C}$（全条件）}{figure.caption.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces 変化行列$\bm  {C}$（全条件）}}{9}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:Call}{{8}{9}{変化行列$\mat {C}$（全条件）}{figure.caption.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces 条件別の変化行列$\bm  {C}$（known，pseudo）}}{9}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:Ccond}{{9}{9}{条件別の変化行列$\mat {C}$（known，pseudo）}{figure.caption.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces 変化行列の差$\Delta \bm  {C}$（known $-$ pseudo）}}{10}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:Cdiff}{{10}{10}{変化行列の差$\Delta \mat {C}$（known $-$ pseudo）}{figure.caption.11}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces 最終因子ネットワーク（Known，Pseudo，Known$-$pseudo）}}{10}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:network}{{11}{10}{最終因子ネットワーク（Known，Pseudo，Known$-$pseudo）}{figure.caption.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces 時間窓別ネットワーク（Known）}}{11}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:tw_known}{{12}{11}{時間窓別ネットワーク（Known）}{figure.caption.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces 時間窓別ネットワーク（Pseudo）}}{12}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:tw_pseudo}{{13}{12}{時間窓別ネットワーク（Pseudo）}{figure.caption.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces 時間窓別ネットワークの条件差（Known $-$ pseudo）}}{13}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:tw_diff}{{14}{13}{時間窓別ネットワークの条件差（Known $-$ pseudo）}{figure.caption.15}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces 時間窓別ネットワーク（0--300~ms：Known，Pseudo，Known$-$pseudo）}}{13}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:tw_w1}{{15}{13}{時間窓別ネットワーク（0--300~ms：Known，Pseudo，Known$-$pseudo）}{figure.caption.16}{}}
 \abx@aux@cite{0}{Delorme2004}
 \abx@aux@segm{0}{0}{Delorme2004}
-\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces 変化行列の差$\Delta \bm  {C}$（known $-$ pseudo）}}{9}{figure.caption.11}\protected@file@percent }
-\newlabel{fig:Cdiff}{{10}{9}{変化行列の差$\Delta \mat {C}$（known $-$ pseudo）}{figure.caption.11}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces 最終因子ネットワーク（Known，Pseudo，Known$-$pseudo）}}{9}{figure.caption.12}\protected@file@percent }
-\newlabel{fig:network}{{11}{9}{最終因子ネットワーク（Known，Pseudo，Known$-$pseudo）}{figure.caption.12}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4}考察}{9}{section.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces 時間窓別ネットワーク（300--500~ms：Known，Pseudo，Known$-$pseudo）}}{14}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:tw_w2}{{16}{14}{時間窓別ネットワーク（300--500~ms：Known，Pseudo，Known$-$pseudo）}{figure.caption.17}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces 時間窓別ネットワーク（500--800~ms：Known，Pseudo，Known$-$pseudo）}}{14}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:tw_w3}{{17}{14}{時間窓別ネットワーク（500--800~ms：Known，Pseudo，Known$-$pseudo）}{figure.caption.18}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces 時間窓別ネットワーク（800--1000~ms：Known，Pseudo，Known$-$pseudo）}}{14}{figure.caption.19}\protected@file@percent }
+\newlabel{fig:tw_w4}{{18}{14}{時間窓別ネットワーク（800--1000~ms：Known，Pseudo，Known$-$pseudo）}{figure.caption.19}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}考察}{14}{section.4}\protected@file@percent }
 \abx@aux@cite{0}{Efron1993}
 \abx@aux@segm{0}{0}{Efron1993}
-\@writefile{toc}{\contentsline {section}{\numberline {5}限界}{10}{section.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}結論}{10}{section.6}\protected@file@percent }
-\abx@aux@read@bbl@mdfivesum{4918F46DC20BD90C390DD5B8795AA7FD}
+\@writefile{toc}{\contentsline {section}{\numberline {5}限界}{15}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}結論}{15}{section.6}\protected@file@percent }
+\abx@aux@read@bbl@mdfivesum{99460A1E487DCB90CC03AFFA21B0E9AF}
 \abx@aux@defaultrefcontext{0}{Kutas1980}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{Kutas2011}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{Luck2014}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{Widmann2015}{none/global//global/global/global}
-\abx@aux@defaultrefcontext{0}{Hoerl1970}{none/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{Zou2005}{none/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{Boyd2011}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{Friston2003}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{Delorme2004}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{Efron1993}{none/global//global/global/global}
-\gdef \@abspage@last{11}
+\gdef \@abspage@last{16}
